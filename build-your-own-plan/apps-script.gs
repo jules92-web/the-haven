@@ -1,4 +1,4 @@
-// Haven "Build your own plan" – saves, lists and removes published plans and notes.
+// Haven "Build your own plan" – saves, lists, edits and removes published plans and notes.
 // Paste this into the "Haven plans" Google Sheet: Extensions > Apps Script. It contains no passwords.
 // After changing it: Deploy > Manage deployments > pencil > Version: New version > Deploy.
 var SHEET_NAME = 'Plans';
@@ -77,6 +77,7 @@ function doPost(e) {
       count += clean[String(zone).slice(0, 20)].length;
     });
     if (!count || count > 300) return reply_({ ok: false });
+    if (d.action === 'update') return updatePlan_(d, title, author, count, clean);
     var id = token_(d.id) || Utilities.getUuid().replace(/-/g, '').slice(0, 12);
     sheet_().appendRow([new Date(), title, author, count, '', JSON.stringify(clean), id, token_(d.code)]);
     return reply_({ ok: true });
@@ -85,6 +86,24 @@ function doPost(e) {
   } finally {
     try { lock.releaseLock(); } catch (x) {}
   }
+}
+// Overwrites an existing plan in place. Allowed for the person who published it (owner code) or the admin.
+function updatePlan_(d, title, author, count, clean) {
+  var sh = sheet_(), rows = sh.getDataRange().getValues(), admin = adminKey_();
+  var isAdmin = admin !== '' && String(d.admin || '') === admin;
+  for (var i = 1; i < rows.length; i++) {
+    var id = String(rows[i][6] || 'r' + (i + 1));
+    if (id !== String(d.id)) continue;
+    if (String(rows[i][4]).trim() !== '') return reply_({ ok: false });   // hidden or deleted plans stay as they are
+    var owner = String(rows[i][7] || '');
+    if (isAdmin || (owner !== '' && owner === String(d.code || ''))) {
+      sh.getRange(i + 1, 1, 1, 4).setValues([[new Date(), title, author, count]]);
+      sh.getRange(i + 1, 6).setValue(JSON.stringify(clean));
+      return reply_({ ok: true });
+    }
+    return reply_({ ok: false });
+  }
+  return reply_({ ok: false });
 }
 // "Deleting" hides the row (puts an x in column E) so you can always bring a plan back.
 function deletePlan_(d) {
