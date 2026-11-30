@@ -176,7 +176,7 @@ textarea { width: 100%; font: inherit; padding: 8px 10px; border: 1px solid var(
       <section class="card" aria-label="Site plan">
         <div class="row" style="justify-content:space-between"><h2 style="margin:0">Site plan</h2>
           <label class="toggle"><input type="checkbox" id="showPlanned" autocomplete="off" checked> Show planned fences</label></div>
-        <div class="planbox"><svg id="plan" viewBox="0 0 1620 1110" role="group" aria-label="Site plan of the Haven. Drop dogs into rooms and yards."></svg></div>
+        <div class="planbox"><svg id="plan" viewBox="0 0 1720 1110" role="group" aria-label="Site plan of the Haven. Drop dogs into rooms and yards."></svg></div>
         <div class="plegend">
           <span><i class="sw" style="background:var(--yard);border:1px solid var(--yard-line)"></i>Yard</span>
           <span><i class="sw" style="background:var(--paved);border:1px solid var(--paved-line)"></i>Interlock / terrace</span>
@@ -196,7 +196,7 @@ textarea { width: 100%; font: inherit; padding: 8px 10px; border: 1px solid var(
     <h2>Publish your plan</h2>
     <p class="small" style="margin-top:0">Published plans are <b>public</b>: anyone with the link can see the plan name, your name if you add one, and the dog names in each room. Please don't put anything private in the name.</p>
     <form id="pubForm" class="pub" autocomplete="off">
-      <div><label for="pTitle">Plan name (required)</label><input type="text" id="pTitle" maxlength="60" placeholder="e.g. Calm Room 2 idea"></div>
+      <div><label for="pTitle">Plan name (required)</label><input type="text" id="pTitle" maxlength="60" placeholder="e.g. Calm Nook idea"></div>
       <div><label for="pAuthor">Your first name (optional)</label><input type="text" id="pAuthor" maxlength="40"></div>
       <div class="trap" aria-hidden="true"><label for="pWeb">Leave this empty</label><input type="text" id="pWeb" tabindex="-1" autocomplete="off"></div>
     </form>
@@ -216,7 +216,7 @@ textarea { width: 100%; font: inherit; padding: 8px 10px; border: 1px solid var(
     <h2>Discussion <span id="notesN"></span></h2>
     <p class="small" style="margin-top:0">Share ideas, questions and thoughts about the plan, or anything else about the Haven. Anyone can read these, so please keep them kind and don't include phone numbers or private details. Your message is shared with everyone who opens this page.</p>
     <label for="nText">Your message</label>
-    <textarea id="nText" maxlength="500" placeholder="e.g. Room 4 feels crowded with five dogs. Could Moofy go to the Terrace?"></textarea>
+    <textarea id="nText" maxlength="500" placeholder="e.g. The Nest feels crowded with five dogs. Could Moofy go to the Terrace?"></textarea>
     <div class="pub"><div><label for="nAuthor">Your first name (optional)</label><input type="text" id="nAuthor" maxlength="40" autocomplete="off"></div>
       <div class="trap" aria-hidden="true"><label for="nWeb">Leave this empty</label><input type="text" id="nWeb" tabindex="-1" autocomplete="off"></div></div>
     <div class="row"><button class="btn primary" id="postNote" type="button">Post message</button><span class="small" id="noteMsg" role="status"></span></div>
@@ -236,10 +236,10 @@ textarea { width: 100%; font: inherit; padding: 8px 10px; border: 1px solid var(
   var STORE = SAMPLE ? 'haven-build-draft-sample' : 'haven-build-draft-v1';
 
   var ROOMS = [
-    { id: 'room1', name: 'Room 1' }, { id: 'room2', name: 'Room 2' }, { id: 'room3', name: 'Room 3' },
-    { id: 'room4', name: 'Room 4' }, { id: 'room5', name: 'Room 5' }, { id: 'room6', name: 'Room 6' },
-    { id: 'terrace', name: 'Terrace' }, { id: 'yardA', name: 'Yard A' }, { id: 'yardB', name: 'Yard B' },
-    { id: 'yardC1', name: 'Yard C1' }, { id: 'yardC2', name: 'Yard C2' }, { id: 'yardC3', name: 'Yard C3' }, { id: 'yardD', name: 'Yard D' }, { id: 'yardE', name: 'Yard E' }
+    { id: 'room1', name: 'The Hearth' }, { id: 'room2', name: 'The Nook' }, { id: 'room3', name: 'The Cubhouse' },
+    { id: 'room4', name: 'The Nest' }, { id: 'room5', name: 'The Den' }, { id: 'room6', name: 'The Cove' },
+    { id: 'terrace', name: 'Terrace' }, { id: 'yardA', name: 'The Wiggle Club' }, { id: 'yardB', name: 'Hideaway' },
+    { id: 'yardC1', name: 'Welcome Zone' }, { id: 'yardC2', name: 'Sun Deck' }, { id: 'yardC3', name: 'The Starboard' }, { id: 'yardD', name: 'Paddock' }, { id: 'yardE', name: 'Coffee Grove' }
   ];
   var ROOM_NAME = { chosen: 'Coming to the New Haven', pool: 'All dogs' };
   ROOMS.forEach(function (r) { ROOM_NAME[r.id] = r.name; });
@@ -257,7 +257,7 @@ textarea { width: 100%; font: inherit; padding: 8px 10px; border: 1px solid var(
   function dogsIn(zone) { return S.dogs.filter(function (n) { return zoneOf(n) === zone; }); }
 
   // ---------- site plan geometry (same as the New Haven room plan) ----------
-  var AX = [[16,20],[114,128],[124,140],[233,290],[260,330],[334,530],[413,750],[459,880],[479,962],[483,1000],[544,1200],[570,1330],[586,1355],[698,1590]];
+  var AX = [[16,20],[114,128],[124,140],[233,290],[260,330],[334,530],[413,750],[459,880],[479,962],[483,1000],[544,1200],[570,1430],[586,1455],[698,1690]];
   var AY = [[17,10],[35,60],[81,290],[100,335],[112,364],[144,455],[145,457],[180,535],[200,587],[207,675],[215,732],[233,781],[249,815],[439,1075]];
   function interp(a, v) { var i = 1; while (i < a.length - 1 && v > a[i][0]) i++; var p = a[i - 1], q = a[i]; return p[1] + (v - p[0]) * (q[1] - p[1]) / (q[0] - p[0]); }
   function mx(x) { return interp(AX, x); }
@@ -266,22 +266,22 @@ textarea { width: 100%; font: inherit; padding: 8px 10px; border: 1px solid var(
   function rectPoly(r) { return [[r[0], r[1]], [r[2], r[1]], [r[2], r[3]], [r[0], r[3]]]; }
   // drop: true means dogs can be placed here in the builder
   var MZONES = [
-    { id: 'yardA', name: 'Yard A', kind: 'yard', drop: true, poly: [[24,112],[114,100],[233,100],[233,249],[114,249],[16,215]], box: [34,118,228,246] },
-    { id: 'yardB', name: 'Yard B', kind: 'yard', drop: true, poly: [[124,17],[413,17],[413,35],[260,35],[260,100],[124,100]], box: [126,19,231,98] },
-    { id: 'yardD', name: 'Yard D', kind: 'yard', drop: true, poly: [[486,249],[570,249],[586,439],[469,439]], box: [492,252,568,436], note: 'continues ↓' },
-    { id: 'yardE', name: 'Yard E', kind: 'yard', drop: true, poly: [[570,233],[698,233],[698,439],[586,439],[570,249]], box: [592,240,694,436], note: 'continues ↓' },
-    { id: 'yardC1', name: 'Yard C1', kind: 'strip', drop: true, box: [262,209,411,247] },
-    { id: 'yardC2', name: 'Yard C2', kind: 'strip', drop: true, box: [415,209,542,247] },
-    { id: 'yardC3', name: 'Yard C3', kind: 'strip', drop: true, box: [546,84,568,205] },
-    { id: 'room3', name: 'Room 3', kind: 'room', drop: true, rect: [260,35,334,145] },
-    { id: 'room2', name: 'Room 2', kind: 'room', drop: true, rect: [260,145,334,207] },
-    { id: 'room1', name: 'Room 1', kind: 'room', drop: true, rect: [334,35,413,180] },
+    { id: 'yardA', name: 'The Wiggle Club', kind: 'yard', drop: true, poly: [[24,112],[114,100],[233,100],[233,249],[114,249],[16,215]], box: [34,118,228,246] },
+    { id: 'yardB', name: 'Hideaway', kind: 'yard', drop: true, poly: [[124,17],[413,17],[413,35],[260,35],[260,100],[124,100]], box: [126,19,231,98] },
+    { id: 'yardD', name: 'Paddock', kind: 'yard', drop: true, poly: [[486,249],[570,249],[586,439],[469,439]], box: [492,252,568,436], note: 'continues ↓' },
+    { id: 'yardE', name: 'Coffee Grove', kind: 'yard', drop: true, poly: [[570,233],[698,233],[698,439],[586,439],[570,249]], box: [592,240,694,436], note: 'continues ↓' },
+    { id: 'yardC1', name: 'Welcome Zone', kind: 'strip', drop: true, box: [262,209,411,247] },
+    { id: 'yardC2', name: 'Sun Deck', kind: 'strip', drop: true, box: [415,209,542,247] },
+    { id: 'yardC3', name: 'The Starboard', kind: 'strip', drop: true, box: [546,84,568,205] },
+    { id: 'room3', name: 'The Cubhouse', kind: 'room', drop: true, rect: [260,35,334,145] },
+    { id: 'room2', name: 'The Nook', kind: 'room', drop: true, rect: [260,145,334,207] },
+    { id: 'room1', name: 'The Hearth', kind: 'room', drop: true, rect: [334,35,413,180] },
     { id: 'terrace', name: 'Terrace', kind: 'terrace', drop: true, rect: [334,180,413,207] },
     { id: 'wc', name: 'W.C.', kind: 'room', rect: [413,35,459,81] },
     { id: 'storage', name: 'Storage', kind: 'room', rect: [459,35,479,81], short: 'S' },
-    { id: 'room6', name: 'Room 6', kind: 'room', drop: true, rect: [479,35,544,81] },
-    { id: 'room5', name: 'Room 5', kind: 'room', drop: true, rect: [413,81,483,144] },
-    { id: 'room4', name: 'Room 4', kind: 'room', drop: true, rect: [413,144,483,207] },
+    { id: 'room6', name: 'The Cove', kind: 'room', drop: true, rect: [479,35,544,81] },
+    { id: 'room5', name: 'The Den', kind: 'room', drop: true, rect: [413,81,483,144] },
+    { id: 'room4', name: 'The Nest', kind: 'room', drop: true, rect: [413,144,483,207] },
     { id: 'kitchen', name: 'Kitchen', kind: 'room', rect: [483,81,544,207] }
   ];
   MZONES.forEach(function (z) { if (z.rect) { z.poly = rectPoly(z.rect); z.box = z.rect; } });
@@ -361,7 +361,7 @@ textarea { width: 100%; font: inherit; padding: 8px 10px; border: 1px solid var(
       seg([[413,17],[413,35]], 'var(--planned)', 6, '10 7') + seg([[413,207],[413,249]], 'var(--planned)', 6, '10 7') + seg([[233,100],[260,100]], 'var(--planned)', 6, '10 7') +
       seg([[544,207],[544,222]], 'var(--planned)', 6, '10 7') + seg([[544,222],[544,234]], 'var(--gate)', 8, '6 5') + seg([[544,234],[544,249]], 'var(--planned)', 6, '10 7') +
       badge(mx(246), my(58) - 4, '1') + badge(mx(534), my(238), '2') + badge(mx(413), my(249) + 20, '3') + '</g>');
-    out.push(mtext('Interlock', mx(430), 45, 'middle'), mtext('Driveway →', mx(150), my(295), 'start'), mtext('Parking lot ↓', mx(379), my(315), 'middle'));
+    out.push(mtext('Pawpath', mx(300), 45, 'middle'), mtext('Cove Alley', mx(480), 45, 'middle'), mtext('Driveway →', mx(150), my(295), 'start'), mtext('Parking lot ↓', mx(379), my(315), 'middle'));
     MZONES.forEach(function (z) { out.push(mzContent(z)); });
     $('plan').innerHTML = out.join('');
   }
@@ -558,7 +558,7 @@ textarea { width: 100%; font: inherit; padding: 8px 10px; border: 1px solid var(
   });
 
   // "Begin with the current plan": reads the live New Haven Rooms tab and copies it as a starting point.
-  var ZONE_ALIAS = { planb: 'yardB', yardb: 'yardB', yarda: 'yardA', yardc: 'yardC1', yardcinterlock: 'yardC1', interlock: 'yardC1', yardc1: 'yardC1', yardc2: 'yardC2', interlockk: 'yardC3', yardc3: 'yardC3', yardd: 'yardD', yarde: 'yardE', terrace: 'terrace' };
+  var ZONE_ALIAS = { coffeegrove: 'yardE', cove: 'room6', cubhouse: 'room3', den: 'room5', hearth: 'room1', hideaway: 'yardB', nest: 'room4', nook: 'room2', paddock: 'yardD', pawpath: 'yardB', starboard: 'yardC3', sundeck: 'yardC2', thecove: 'room6', thecubhouse: 'room3', theden: 'room5', thehearth: 'room1', thenest: 'room4', thenook: 'room2', thestarboard: 'yardC3', thewiggleclub: 'yardA', welcomezone: 'yardC1', wiggleclub: 'yardA', planb: 'yardB', yardb: 'yardB', yarda: 'yardA', yardc: 'yardC1', yardcinterlock: 'yardC1', interlock: 'yardC1', yardc1: 'yardC1', yardc2: 'yardC2', interlockk: 'yardC3', yardc3: 'yardC3', yardd: 'yardD', yarde: 'yardE', terrace: 'terrace' };
   for (var rn = 1; rn <= 6; rn++) ZONE_ALIAS['room' + rn] = 'room' + rn;
   var curBusy = false;
   $('fromCurrent').addEventListener('click', function () {
