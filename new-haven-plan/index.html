@@ -229,7 +229,7 @@ svg text { font-family: 'Albert Sans', system-ui, sans-serif; }
 
   var ZONES = [
     { id: 'yardA', name: 'The Wiggle Club', kind: 'yard', poly: [[24,112],[114,100],[233,100],[233,249],[114,249],[16,215]], box: [34,118,228,246] },
-    { id: 'yardB', name: 'Hideaway', kind: 'yard', poly: [[124,17],[413,17],[413,35],[260,35],[260,100],[124,100]], box: [126,19,231,98] },
+    { id: 'yardB', name: 'Hideaway', kind: 'yard', poly: [[124,17],[413,17],[413,35],[260,35],[260,100],[124,100]], green: [[124,17],[233,17],[233,100],[124,100]], box: [126,19,231,98] },
     { id: 'yardD', name: 'Paddock', kind: 'yard', poly: [[486,249],[570,249],[586,439],[469,439]], box: [492,252,568,436], note: 'continues ↓' },
     { id: 'yardE', name: 'Coffee Grove', kind: 'yard', poly: [[570,233],[698,233],[698,439],[586,439],[570,249]], box: [592,240,694,436], note: 'continues ↓' },
     { id: 'yardC1', name: 'Welcome Zone', kind: 'strip', box: [262,209,411,247] },
@@ -356,7 +356,7 @@ svg text { font-family: 'Albert Sans', system-ui, sans-serif; }
     });
     var out = [];
     // yards and paving
-    out.push('<rect x="' + mx(233) + '" y="' + my(17) + '" width="' + (mx(570) - mx(233)) + '" height="' + (my(249) - my(17)) + '" fill="var(--paved)" stroke="var(--paved-line)" stroke-width="1.5"/>');
+    out.push('<polygon points="' + [[233,17],[557,17],[557,79],[570,79],[570,249],[233,249]].map(pt).join(' ') + '" fill="var(--paved)" stroke="var(--paved-line)" stroke-width="1.5" stroke-linejoin="round"/>');
     ZONES.filter(function (z) { return z.kind === 'yard'; }).forEach(function (z) { out.push(zoneShape(z, zoneData[z.id])); });
     // house
     ZONES.filter(function (z) { return z.kind === 'room' || z.kind === 'terrace'; }).forEach(function (z) { out.push(zoneShape(z, zoneData[z.id])); });
@@ -415,6 +415,8 @@ svg text { font-family: 'Albert Sans', system-ui, sans-serif; }
       shape = '<rect class="shape" x="' + mx(b[0]).toFixed(1) + '" y="' + my(b[1]).toFixed(1) + '" width="' + (mx(b[2]) - mx(b[0])).toFixed(1) + '" height="' + (my(b[3]) - my(b[1])).toFixed(1) + '" rx="6" fill="transparent" stroke="transparent" stroke-width="' + sw + '"/>';
     } else {
       shape = '<polygon class="shape" points="' + polyPoints(z.poly) + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '" stroke-linejoin="round"/>';
+      if (z.green) shape = '<polygon points="' + polyPoints(z.green) + '" fill="var(--yard)" stroke="var(--yard-line)" stroke-width="' + sw + '" stroke-linejoin="round" pointer-events="none"/>' +
+        '<polygon class="shape" points="' + polyPoints(z.poly) + '" fill="transparent" stroke="transparent" stroke-width="' + sw + '" stroke-linejoin="round"/>';
     }
     return '<g class="zone' + sel + '" data-zone="' + z.id + '" role="button" tabindex="0" aria-label="' + esc(z.name) + (data ? ', ' + data.dogs.length + ' dogs' : '') + '">' + shape + '</g>';
   }

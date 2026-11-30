@@ -267,7 +267,7 @@ textarea { width: 100%; font: inherit; padding: 8px 10px; border: 1px solid var(
   // drop: true means dogs can be placed here in the builder
   var MZONES = [
     { id: 'yardA', name: 'The Wiggle Club', kind: 'yard', drop: true, poly: [[24,112],[114,100],[233,100],[233,249],[114,249],[16,215]], box: [34,118,228,246] },
-    { id: 'yardB', name: 'Hideaway', kind: 'yard', drop: true, poly: [[124,17],[413,17],[413,35],[260,35],[260,100],[124,100]], box: [126,19,231,98] },
+    { id: 'yardB', name: 'Hideaway', kind: 'yard', drop: true, poly: [[124,17],[413,17],[413,35],[260,35],[260,100],[124,100]], green: [[124,17],[233,17],[233,100],[124,100]], box: [126,19,231,98] },
     { id: 'yardD', name: 'Paddock', kind: 'yard', drop: true, poly: [[486,249],[570,249],[586,439],[469,439]], box: [492,252,568,436], note: 'continues ↓' },
     { id: 'yardE', name: 'Coffee Grove', kind: 'yard', drop: true, poly: [[570,233],[698,233],[698,439],[586,439],[570,249]], box: [592,240,694,436], note: 'continues ↓' },
     { id: 'yardC1', name: 'Welcome Zone', kind: 'strip', drop: true, box: [262,209,411,247] },
@@ -323,6 +323,8 @@ textarea { width: 100%; font: inherit; padding: 8px 10px; border: 1px solid var(
     var sw = z.kind === 'room' ? 3 : 1.5, shape, b = z.box;
     if (z.kind === 'strip') shape = '<rect class="shape" x="' + mx(b[0]).toFixed(1) + '" y="' + my(b[1]).toFixed(1) + '" width="' + (mx(b[2]) - mx(b[0])).toFixed(1) + '" height="' + (my(b[3]) - my(b[1])).toFixed(1) + '" rx="6" fill="transparent" stroke="transparent"/>';
     else shape = '<polygon class="shape" points="' + z.poly.map(pt).join(' ') + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '" stroke-linejoin="round"/>';
+    if (z.green) shape = '<polygon points="' + z.green.map(pt).join(' ') + '" fill="var(--yard)" stroke="var(--yard-line)" stroke-width="' + sw + '" stroke-linejoin="round" pointer-events="none"/>' +
+      '<polygon class="shape" points="' + z.poly.map(pt).join(' ') + '" fill="transparent" stroke="transparent" stroke-width="' + sw + '" stroke-linejoin="round"/>';
     if (!z.drop) return '<g>' + shape + '</g>';
     var target = S.sel && zoneOf(S.sel) !== z.id ? ' target' : '';
     return '<g class="mz' + target + '" data-zone="' + z.id + '"' + (target ? ' role="button" tabindex="0" aria-label="Put ' + esc(short(S.sel)) + ' in ' + esc(z.name) + '"' : '') + '>' + shape + '</g>';
@@ -349,7 +351,7 @@ textarea { width: 100%; font: inherit; padding: 8px 10px; border: 1px solid var(
   }
   function renderMap() {
     var out = [];
-    out.push('<rect x="' + mx(233) + '" y="' + my(17) + '" width="' + (mx(570) - mx(233)) + '" height="' + (my(249) - my(17)) + '" fill="var(--paved)" stroke="var(--paved-line)" stroke-width="1.5"/>');
+    out.push('<polygon points="' + [[233,17],[557,17],[557,79],[570,79],[570,249],[233,249]].map(pt).join(' ') + '" fill="var(--paved)" stroke="var(--paved-line)" stroke-width="1.5" stroke-linejoin="round"/>');
     ['yard', 'room', 'terrace', 'strip'].forEach(function (k) {
       MZONES.forEach(function (z) { if (z.kind === k || (k === 'room' && z.kind === 'terrace' && false)) out.push(mzShape(z)); });
     });
