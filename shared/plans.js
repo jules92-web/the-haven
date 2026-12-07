@@ -22,6 +22,13 @@
     var confirmPlan = null, pubBusy = false;
     var open = {}, drafts = {}, said = {};   // kept across refreshes: opened sections, half-typed comments, status lines
 
+    // A saved plan with old zone ids moved to today's (two old yards may now be one).
+    function today(saved) {
+      var place = {};
+      Object.keys(saved || {}).forEach(function (z) { var zz = builder.renamed(z); place[zz] = (place[zz] || []).concat(saved[z] || []); });
+      return place;
+    }
+
     // ---------- copy as text ----------
     function planText(title, place) {
       var lines = ['Plan: ' + (title || 'My plan'), 'Rooms and yards (from the ' + builder.title + '):'], total = 0;
@@ -118,8 +125,8 @@
       $('buildsMsg').textContent = msg;
       $('buildsN').textContent = B.builds.length ? '(' + B.builds.length + ')' : '';
       var html = B.builds.map(function (b, i) {
-        var place = {}, total = 0, inRooms = 0, rows = '';
-        Object.keys(b.place || {}).forEach(function (z) { var l = b.place[z] || [], zz = builder.renamed(z); place[zz] = (place[zz] || []).concat(l); total += l.length; if (z !== 'chosen') inRooms += l.length; });
+        var place = today(b.place), total = 0, inRooms = 0, rows = '';
+        Object.keys(place).forEach(function (z) { total += place[z].length; if (z !== 'chosen') inRooms += place[z].length; });
         rooms.concat([{ id: 'chosen', name: 'Not in a room yet' }]).forEach(function (r) {
           var l = place[r.id]; if (l && l.length) rows += '<li><b>' + esc(r.name) + ':</b> ' + l.map(function (n) { return esc(short(n)); }).join(', ') + '</li>';
         });
@@ -176,7 +183,7 @@
       syncEdit();
       H.notice('Editing "' + (b.title || 'Untitled plan') + '". Change it, then press "Save changes to this plan" in the Publish section.', true, [{ label: 'Undo', fn: builder.undo }]);
     });
-    H.onClick('data-copy', function (i) { var b = B.builds[+i]; if (b) copyText(planText(b.title, b.place || {}), $('buildsMsg')); });
+    H.onClick('data-copy', function (i) { var b = B.builds[+i]; if (b) copyText(planText(b.title, today(b.place)), $('buildsMsg')); });
     H.onClick('data-del', function (id) { confirmPlan = id; renderBuilds(); });
     H.onClick('data-delno', function () { confirmPlan = null; renderBuilds(); });
     H.onClick('data-delyes', function (id) {
