@@ -4,9 +4,12 @@
 
   H.startBuilder = function (map, opts) {
     var B = H.board, haven = H.haven;
-    var names = {};
-    map.zones.forEach(function (z) { names[z.id] = z.name; });
-    var rooms = map.roomOrder.map(function (id) { return { id: id, name: names[id] }; });
+    var names = {}, aliases = {};
+    function norm(v) { return String(v).toLowerCase().replace(/[^a-z0-9]/g, ''); }
+    map.zones.forEach(function (z) { names[z.id] = z.name; [z.name].concat(z.aliases || []).forEach(function (a) { aliases[norm(a)] = z.id; }); });
+    var rooms = map.zones.map(function (z) { return { id: z.id, name: z.name }; });
+    // Zoom: screen pixels per map unit. The smallest step keeps names readable; "Whole map" is an overview.
+    var ZOOMS = [0.4, 0.5, 0.62, 0.78], zoom = 0, whole = false, size = null;
     var STORE = haven.draftKey + (H.SAMPLE ? '-sample' : '');
     var S = { place: {}, sel: null, search: '', undo: null };
     var drag = null, suppressClick = false, plans;
@@ -37,13 +40,14 @@
           '<div class="right"><div class="zone" data-zone="chosen" id="chosenZone"></div>' +
           '<section class="card" aria-label="Site plan"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Site plan</h2>' +
             '<label class="toggle"><input type="checkbox" id="showPlanned" autocomplete="off" checked> Show planned fences</label></div>' +
-            '<div class="planbox"><svg id="plan" viewBox="' + map.viewBox + '" role="group" aria-label="Site plan of the ' + esc(haven.name) + '. Drop dogs into rooms and yards."></svg></div>' +
+            '<div class="row zoombar"><button type="button" class="btn" id="zoomOut" aria-label="Zoom out">&minus;</button><button type="button" class="btn" id="zoomIn" aria-label="Zoom in">+</button>' +
+              '<button type="button" class="btn" id="zoomAll" aria-pressed="false">Whole map</button><span class="small">Swipe or scroll to move around. Drop dogs in the outlined boxes.</span></div>' +
+            '<div class="planbox" id="planbox" tabindex="0" aria-label="Site plan, scrolls sideways"><svg id="plan" role="group" aria-label="Site plan of the ' + esc(haven.name) + '. Drop dogs into rooms and yards."></svg></div>' +
             '<div class="plegend">' +
-              '<span><i class="sw" style="background:var(--yard);border:1px solid var(--yard-line)"></i>Yard</span>' +
-              '<span><i class="sw" style="background:var(--paved);border:1px solid var(--paved-line)"></i>Interlock / terrace</span>' +
-              '<span><i class="sw" style="background:var(--gate)"></i>Gate</span>' +
-              '<span><i class="sw" style="background:var(--wall);height:4px"></i>Door</span>' +
-              '<span><i class="sw" style="height:0;border-top:3px dashed var(--planned);border-radius:0"></i>Planned fence or gate</span></div>' +
+              '<span><i class="sw box"></i>Dog area</span>' +
+              '<span><i class="sw fence"></i>Planned fence</span>' +
+              '<span><i class="sw gate"></i>Planned gate</span>' +
+              '<span><i class="sw door"></i>Door</span></div>' +
             '<p class="small" style="margin:8px 0 0">' + esc(map.footnote) + '</p></section>' +
           '<details class="card listview"><summary>See every room as a list</summary><div class="rooms" id="rooms"></div></details>' +
           '<div class="row"><button class="btn" id="copyMine" type="button">Copy my plan as text</button><span class="small" id="copyMsg" role="status"></span></div>' +
@@ -82,7 +86,8 @@
         return '<div class="zone" data-zone="' + r.id + '"><div class="zt"><span>' + esc(r.name) + '</span><span class="n">' + d.length + '</span></div><div class="drop">' +
           (d.length ? d.map(chip).join('') : '<span class="none">Empty</span>') + '</div>' + putHere(r.id) + '</div>';
       }).join('');
-      view.render($('plan'), { sel: S.sel, zoneOf: zoneOf, dogsIn: dogsIn, showPlanned: $('showPlanned').checked });
+      size = view.render($('plan'), { sel: S.sel, zoneOf: zoneOf, dogsIn: dogsIn, showPlanned: $('showPlanned').checked });
+      sizeMap();
       var placed = H.dogs.filter(function (n) { var z = zoneOf(n); return z !== 'pool' && z !== 'chosen'; }).length;
       $('kChosen').textContent = chosen.length + placed;
       $('kPlaced').textContent = placed;
@@ -96,6 +101,25 @@
       if ($('search').value !== S.search) $('search').value = S.search;
       save();
     }
+
+    // ---------- zoom ----------
+    function sizeMap() {
+      var scale = whole ? $('planbox').clientWidth / size.width : ZOOMS[zoom];
+      $('plan').style.width = Math.floor(size.width * scale) + 'px';
+      $('plan').style.height = Math.floor(size.height * scale) + 'px';
+      $('zoomOut').disabled = !whole && zoom === 0; $('zoomIn').disabled = !whole && zoom === ZOOMS.length - 1;
+      $('zoomAll').textContent = whole ? 'Readable size' : 'Whole map'; $('zoomAll').setAttribute('aria-pressed', whole);
+    }
+    // Keeps the middle of what you were looking at in the middle.
+    function setZoom(step, all) {
+      var box = $('planbox'), mid = (box.scrollLeft + box.clientWidth / 2) / box.scrollWidth;
+      zoom = Math.max(0, Math.min(ZOOMS.length - 1, step)); whole = all; sizeMap();
+      box.scrollLeft = mid * box.scrollWidth - box.clientWidth / 2;
+    }
+    $('zoomOut').addEventListener('click', function () { setZoom(whole ? 0 : zoom - 1, false); });
+    $('zoomIn').addEventListener('click', function () { setZoom(whole ? 0 : zoom + 1, false); });
+    $('zoomAll').addEventListener('click', function () { setZoom(zoom, !whole); });
+    window.addEventListener('resize', function () { if (whole) sizeMap(); });
 
     // ---------- moving dogs ----------
     function moveDog(name, zone) {
@@ -128,7 +152,8 @@
       if (!drag || drag.on) return;
       drag.on = true; clearTimeout(drag.timer);
       var tmp = document.createElement('div'); tmp.innerHTML = chip(drag.name); var g = tmp.firstChild; g.classList.add('ghost'); g.removeAttribute('aria-pressed'); document.body.appendChild(g);
-      drag.ghost = g; drag.el.classList.add('lifted'); follow(x, y);
+      drag.ghost = g; drag.el.classList.add('lifted'); drag.px = x; drag.py = y; follow(x, y);
+      requestAnimationFrame(edgeScroll);
       if (navigator.vibrate) try { navigator.vibrate(15); } catch (e) {}
     }
     function follow(x, y) {
@@ -140,6 +165,19 @@
       if (z) z.classList.add('over');
       drag.over = z; drag.overId = id;
     }
+    // Holding a dragged dog near an edge scrolls the page or the map, so any room can be reached.
+    function edgeScroll() {
+      if (!drag || !drag.on) return;
+      var x = drag.px, y = drag.py, box = $('planbox'), r = box.getBoundingClientRect(), moved = false, EDGE = 48, STEP = 10;
+      var down = y > window.innerHeight - EDGE ? STEP : y < EDGE ? -STEP : 0;
+      if (down) { var was = window.scrollY; window.scrollBy(0, down); moved = window.scrollY !== was; }
+      if (y > r.top && y < r.bottom) {
+        var side = x > r.right - EDGE ? STEP : x < r.left + EDGE ? -STEP : 0;
+        if (side) { var left = box.scrollLeft; box.scrollLeft += side; moved = moved || box.scrollLeft !== left; }
+      }
+      if (moved) follow(x, y);
+      requestAnimationFrame(edgeScroll);
+    }
     document.addEventListener('pointermove', function (e) {
       if (!drag || e.pointerId !== drag.id) return;
       var moved = Math.hypot(e.clientX - drag.x, e.clientY - drag.y);
@@ -147,7 +185,7 @@
         if (drag.touch) { if (moved > 10) { clearTimeout(drag.timer); drag = null; } else { drag.x = e.clientX; drag.y = e.clientY; } return; }
         if (moved > 5) startDrag(e.clientX, e.clientY); else return;
       }
-      follow(e.clientX, e.clientY);
+      drag.px = e.clientX; drag.py = e.clientY; follow(e.clientX, e.clientY);
     });
     document.addEventListener('touchmove', function (e) { if (drag && drag.on && e.cancelable) e.preventDefault(); }, { passive: false });
     function endDrag(drop) {
@@ -192,7 +230,8 @@
     });
 
     // ---------- saving on this device ----------
-    function renamed(z) { return (map.renamedZones || {})[z] || z; }
+    // Turns an old zone id or an old room name into today's zone id.
+    function renamed(z) { return (map.renamedZones || {})[z] || (names[z] ? z : aliases[norm(z)] || z); }
     function save() {
       try { localStorage.setItem(STORE, JSON.stringify(S.place)); $('saved').textContent = Object.keys(S.place).length ? 'Saved on this device' : ''; } catch (e) {}
     }
@@ -217,6 +256,7 @@
     plans = H.startPlans({ rooms: rooms, renamed: renamed, currentPlan: currentPlan, load: load, undo: undo, title: opts.title });
     B.start();
     restore(); render();
+    if ($('planbox').clientWidth < 600) $('planbox').scrollLeft = (map.startAt || 0) * ZOOMS[0];
     function dogsChanged() {
       Object.keys(S.place).forEach(function (n) { if (!H.info[n]) delete S.place[n]; });
       if (!drag) render();
