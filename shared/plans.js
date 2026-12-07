@@ -33,7 +33,7 @@
     function planText(title, place) {
       var lines = ['Plan: ' + (title || 'My plan'), 'Rooms and yards (from the ' + builder.title + '):'], total = 0;
       rooms.forEach(function (r) { var l = place[r.id]; if (l && l.length) { lines.push(r.name + ': ' + l.join(', ')); total += l.length; } });
-      if (place.chosen && place.chosen.length) { lines.push('Coming to the ' + H.haven.name + ', not in a room yet: ' + place.chosen.join(', ')); total += place.chosen.length; }
+      if (place.chosen && place.chosen.length) { lines.push('Coming to / currently at the ' + H.haven.name + ', not in a room yet: ' + place.chosen.join(', ')); total += place.chosen.length; }
       lines.push('Dogs at the ' + H.haven.name + ' in this plan: ' + total);
       return lines.join('\n');
     }
