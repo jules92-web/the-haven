@@ -41,8 +41,11 @@ Never edit the Google Sheet unless Julian explicitly asks.
 
 - **New Haven**: the new central site. Dogs have a *current* and a *proposed* location in the Dog Database. Proposed is tentative, and labels must say "(tentative)".
 - **Main Haven or Old Haven** mean the same place for the planners. The New Haven page matches exactly "New Haven"; the Main Haven page matches exactly "Main Haven" or "Old Haven" and nothing else (not Puppy Haven). This applies to both the current and proposed columns.
-- New Haven site plan terms: Rooms 1 to 6, Terrace, Kitchen, W.C., Storage (S), and the yards. **Plan B means Yard B.** The paved strip along the front of the house (formerly "Yard C interlock") is split by a planned gate into **Yard C1** (left) and **Yard C2** (right); **Yard C3** (formerly "Interlock K") is the strip of interlock to the right of the Kitchen. All can hold dogs. Yards D and E continue downhill.
-- Planned (not built) fences and gates are drawn as purple dashed lines and labelled as planned.
+- New Haven spaces (names from the map design, with older names that mean the same): **The Hearth** (Room 1), **The Nook** (Room 2), **The Cubhouse** (Room 3), **The Nest** (Room 4), **The Den** (Room 5), **The Cove** (Room 6), **Terrace**, **Kitchen**, **The Wiggle Club** (Yard A), **Hideaway** (Yard B; **Plan B means Yard B**), **Paddock** (Yard D) and **Coffee Grove** (Yard E). Paddock and Coffee Grove continue downhill.
+- The strip along the front of the house is **one yard, Welcome Crew / Sun Deck** (id `yardC1`). It replaces Welcome Zone, Yard C interlock, Yard C1 and Yard C2: the planned gate that split it was dropped. **Starboard** (Yard C3, formerly "Interlock K") is separate.
+- Not dog areas: **W.C.**, **S** (storage), **The Paw Path** and **Cove Alley**. Also on the map: Pool, Driveway, Carpark, 2-wheeler park, Poo hole.
+- Dogs are dropped into the outlined box in each room or yard; a space is a dog area if it has a box.
+- Yellow dotted fences and solid yellow gates on the map are **planned, not built**, and the legend says so. White bars are doors.
 - Only vaccinated dogs go into the main haven.
 
 ## Before you say a project is done
@@ -53,7 +56,7 @@ Never edit the Google Sheet unless Julian explicitly asks.
 
 ## Projects
 
-- `new-haven/`: **New Haven Pack Planner**. Visitors drag dogs from the full dog list into the New Haven, then into rooms and yards (the "?" proposed-location dogs are also grouped under "Not decided yet"), publish their plan, comment on plans and use the Discussion board. The site map is data in `new-haven/map.js`; the builder logic is in `shared/`.
+- `new-haven/`: **New Haven Pack Planner**. Visitors drag dogs from the full dog list into the New Haven, then into rooms and yards (the "?" proposed-location dogs are also grouped under "Not decided yet"), publish their plan, comment on plans and use the Discussion board. The site map is data in `new-haven/map.js` (traced from `reference/new-haven-map/`, foliage and car pictures in `new-haven/art/`, about 110 KB); `shared/map-view.js` draws it and the builder logic is in `shared/`. Zone ids must stay stable so published plans keep working; old ids go in `renamedZones`, old names in each zone's `aliases`. The PDF still shows a gate between Welcome Crew and Sun Deck, which the page deliberately leaves out.
 - `main-haven/`: **Main Haven Pack Planner**. "Map coming soon": lists all dogs, those currently here, those planned to stay (tentative) and those with "?" as proposed location ("Not decided yet", whatever their current location), plus its own Discussion. Publishing plans is off until there is a map. To add one: create `main-haven/map.js` and have the page call `Haven.startBuilder`, as `new-haven/index.html` does.
 - `build-your-own-plan/`: only a redirect to `new-haven/`, so old shared links keep working.
 
