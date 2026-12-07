@@ -1,4 +1,5 @@
 {
+ "haven": "New Haven",
  "builds": [
   {
    "id": "s2",
@@ -20,7 +21,21 @@
     "yardB": [
      "Muffin"
     ]
-   }
+   },
+   "comments": [
+    {
+     "id": "c1",
+     "time": "2026-11-10T17:00:00Z",
+     "text": "I like this. Could Telly join The Hearth too?",
+     "author": "Sample"
+    },
+    {
+     "id": "c2",
+     "time": "2026-11-11T08:30:00Z",
+     "text": "The Nook might be too small for two big dogs.",
+     "author": ""
+    }
+   ]
   },
   {
    "id": "s1",
@@ -36,7 +51,8 @@
      "Muffin",
      "Telly"
     ]
-   }
+   },
+   "comments": []
   }
  ],
  "notes": [

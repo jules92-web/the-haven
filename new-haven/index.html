@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>New Haven Pack Planner</title>
+<link rel="stylesheet" href="../shared/haven.css">
+</head>
+<body>
+<main class="wrap" id="app"><noscript>This page needs JavaScript switched on.</noscript></main>
+<script src="../shared/config.js"></script>
+<script src="../shared/core.js"></script>
+<script src="../shared/board.js"></script>
+<script src="map.js"></script>
+<script src="../shared/map-view.js"></script>
+<script src="../shared/plans.js"></script>
+<script src="../shared/builder.js"></script>
+<script>
+Haven.haven = Haven.HAVENS['new'];
+Haven.startBuilder(window.HAVEN_MAP, { title: 'New Haven Pack Planner', other: { href: '../main-haven/', label: 'Main Haven Pack Planner' } });
+</script>
+</body>
+</html>

@@ -6,14 +6,16 @@ Julian is not a developer. He is the shelter's Wellbeing Manager and works in sh
 
 ## How this folder is organised
 
-- One subfolder per project, named in lowercase with hyphens, e.g. `new-haven-plan/`. Each has its own `index.html`.
+- One subfolder per project, named in lowercase with hyphens, e.g. `new-haven/`. Each has its own `index.html`.
+- `shared/`: the JavaScript, CSS, settings, sample data and Apps Script used by both Pack Planners. Change things here once, never copy them into a page folder.
+- `reference/`: design material, **not published** (listed in `.gitignore`, so it only exists on Julian's Mac). Contains `colours.md` (dog chip colour pool and male/female dot colours, from Jason Sadek), `name-samples/` (how chips should look), `new-haven-map/New-haven-map-v4.pdf` (the new map design) and screenshots from checks.
 - Root `index.html`: a simple landing page listing every project with a one-line description and a link. Keep it updated whenever a project is added or renamed.
 - One GitHub repository for the whole folder, Pages served from the `main` branch root. Repo name: ask Julian the first time, then write it here: `the-haven` (owner `jules92-web`).
 - Project URLs look like `https://jules92-web.github.io/the-haven/<project>/`.
 
 ## How things are built
 
-- Plain static files: HTML, CSS and JavaScript. No build step, no framework, no npm install needed to view a page. A project may have `index.html` plus `config.js`, and nothing more unless it truly needs it.
+- Plain static files: HTML, CSS and JavaScript. No build step, no framework, no npm install needed to view a page. A page has an `index.html`, plus its own data such as `map.js`; shared logic and settings live in `shared/`.
 - No secrets, tokens or API keys anywhere in the repo. Everything in it is public.
 - Works on a phone first (360px wide), then desktop. Light and dark mode. Readable text sizes, colour never the only signal, keyboard-usable.
 - Tone: warm and clear, not corporate. Plain labels ("Not yet placed", not "Unassigned entities").
@@ -21,10 +23,10 @@ Julian is not a developer. He is the shelter's Wellbeing Manager and works in sh
 
 ## Where the data comes from
 
-Almost everything starts in Julian's Google Sheet "haven_dogs" (https://docs.google.com/spreadsheets/d/1xYsK6sSyOd_vrPtr9i9o_g9Q5bP3PCiKtG51PMyi0eA). The usual pattern for a live page:
+Almost everything starts in Julian's Google Sheet "haven_dogs" (https://docs.google.com/spreadsheets/d/1xYsK6sSyOd_vrPtr9i9o_g9Q5bP3PCiKtG51PMyi0eA). The Pack Planners use it **only for the dog list**: the "Dog Database" tab (Dog Name, Current Location, Proposed Location, Gender). No map or room layout comes from the sheet. The usual pattern for a live page:
 
 1. Julian publishes the relevant tab to the web as CSV (File > Share > Publish to web). That step is manual, so stop and ask him to do it and paste the link.
-2. The page fetches that CSV from `config.js`, parses it, and polls about once a minute and when the tab becomes visible again.
+2. The page fetches that CSV (link in `shared/config.js`), parses it, and polls about once a minute and when the tab becomes visible again.
 3. If a refresh fails, keep the last good data and show a quiet "showing data from hh:mm" line.
 
 Never edit the Google Sheet unless Julian explicitly asks.
@@ -37,7 +39,8 @@ Never edit the Google Sheet unless Julian explicitly asks.
 
 ## Shelter vocabulary
 
-- **New Haven**: the new central site. **Old Haven** and **Main Haven** are the existing ones. Dogs have a *current* and a *proposed* location in the Dog Database.
+- **New Haven**: the new central site. Dogs have a *current* and a *proposed* location in the Dog Database. Proposed is tentative, and labels must say "(tentative)".
+- **Main Haven or Old Haven** mean the same place for the planners. The New Haven page matches exactly "New Haven"; the Main Haven page matches exactly "Main Haven" or "Old Haven" and nothing else (not Puppy Haven). This applies to both the current and proposed columns.
 - New Haven site plan terms: Rooms 1 to 6, Terrace, Kitchen, W.C., Storage (S), and the yards. **Plan B means Yard B.** The paved strip along the front of the house (formerly "Yard C interlock") is split by a planned gate into **Yard C1** (left) and **Yard C2** (right); **Yard C3** (formerly "Interlock K") is the strip of interlock to the right of the Kitchen. All can hold dogs. Yards D and E continue downhill.
 - Planned (not built) fences and gates are drawn as purple dashed lines and labelled as planned.
 - Only vaccinated dogs go into the main haven.
@@ -50,5 +53,12 @@ Never edit the Google Sheet unless Julian explicitly asks.
 
 ## Projects
 
-- `new-haven-plan/`: interactive New Haven site plan with each room's dogs, reading the "New Haven Rooms" tab. Started from `source-plan.html` (built earlier as a Claude artifact).
-- `build-your-own-plan/`: (includes a public "Discussion" board, stored in the Notes tab of the plans sheet) visitors drag dogs from the Dog Database list into the New Haven, then into rooms, and can publish their plan. Published plans are saved by a small Google Apps Script (`apps-script.gs`) into a separate Google Sheet, never haven_dogs. Its web address goes in `config.js` as `BUILDS_API_URL` (public, not a secret). Public data: plan name, optional first name, dog names per room. Julian hides a plan by typing x in the "Hide?" column. The person who published a plan (same browser, via an owner code) or the admin (key in the Settings tab) can edit it in place or delete it.
+- `new-haven/`: **New Haven Pack Planner**. Visitors drag dogs from the full dog list into the New Haven, then into rooms and yards (the "?" proposed-location dogs are also grouped under "Not decided yet"), publish their plan, comment on plans and use the Discussion board. The site map is data in `new-haven/map.js`; the builder logic is in `shared/`.
+- `main-haven/`: **Main Haven Pack Planner**. "Map coming soon": lists all dogs, those currently here, those planned to stay (tentative) and those with "?" as proposed location ("Not decided yet", whatever their current location), plus its own Discussion. Publishing plans is off until there is a map. To add one: create `main-haven/map.js` and have the page call `Haven.startBuilder`, as `new-haven/index.html` does.
+- `build-your-own-plan/`: only a redirect to `new-haven/`, so old shared links keep working.
+
+Plans, comments and messages are saved by a small Google Apps Script (`shared/apps-script.gs`) into a separate "Haven plans" Google Sheet, never haven_dogs. Tabs: Plans, Notes, Comments, Settings. Plans and Notes have a Haven column (empty counts as New Haven); comments belong to a plan. The script's web address is `BUILDS_API_URL` in `shared/config.js` (public, not a secret). After changing the script Julian must paste it into the Apps Script editor, then Deploy > Manage deployments > pencil > New version > Deploy.
+
+Public data: plan name, optional first name, dog names per room, comment and message text. Julian hides a plan, comment or message by typing x in its "Hide?" column. Whoever published something (same browser, via an owner code) or the admin (key in the Settings tab) can delete it; plans can also be edited.
+
+Add `?sample=1` to a page address to try it with made-up data from `shared/sample/`.
