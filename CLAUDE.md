@@ -18,6 +18,7 @@ Julian is not a developer. He is the shelter's Wellbeing Manager and works in sh
 - Plain static files: HTML, CSS and JavaScript. No build step, no framework, no npm install needed to view a page. A page has an `index.html`, plus its own data such as `map.js`; shared logic and settings live in `shared/`.
 - No secrets, tokens or API keys anywhere in the repo. Everything in it is public.
 - Works on a phone first (360px wide), then desktop. Light and dark mode. Readable text sizes, colour never the only signal, keyboard-usable.
+- Dog name chips (`H.chip` in `shared/core.js`, `shared/chip-colours.js`): rectangle in the dog's own pool colour, male/female dot, name, as in `reference/colours.md`. Julian chose colour-only dots, so every chip must keep a spoken/hover label saying male or female. A dog's colour never changes; don't reshuffle the table. New dogs get an unused colour automatically.
 - Tone: warm and clear, not corporate. Plain labels ("Not yet placed", not "Unassigned entities").
 - Never rely on a CDN script you can't pin to an exact version. Prefer no external dependencies.
 
