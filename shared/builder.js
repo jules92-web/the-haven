@@ -19,7 +19,7 @@
 
     function pageHtml() {
       return '<div class="card"><h2>How it works</h2><ol class="steps">' +
-          '<li>Pick a starting point, or begin empty. Then drag dogs from <b>All dogs</b> into <b>Coming to the ' + esc(haven.name) + '</b>.</li>' +
+          '<li>Pick a starting point, or begin empty. Then drag dogs from <b>All dogs</b> into <b>Coming to / currently at the ' + esc(haven.name) + '</b>.</li>' +
           '<li>Drag them from there into a room or yard. You can move them again any time.</li>' +
           '<li>Happy? Give your plan a name and publish it for others to see and comment on.</li></ol>' +
           '<p class="small" style="margin:8px 0 0">On a phone, press and hold a dog, then drag. Or just tap a dog and then tap <b>Put here</b> on the place you want.</p></div>' +
@@ -29,7 +29,7 @@
           '<button class="btn" id="clear" type="button">Begin empty</button></div>' +
           '<p class="small" style="margin:8px 0 0">Both come from the live dog list. Your changes here never touch it.</p></div>' +
         '<div class="kpis" aria-label="Summary">' +
-          '<div class="kpi"><div class="l">Coming to ' + esc(haven.name) + '</div><div class="v" id="kChosen">0</div></div>' +
+          '<div class="kpi"><div class="l">Coming to / currently at ' + esc(haven.name) + '</div><div class="v" id="kChosen">0</div></div>' +
           '<div class="kpi"><div class="l">In a room or yard</div><div class="v" id="kPlaced">0</div></div>' +
           '<div class="kpi"><div class="l">Not in a room yet</div><div class="v" id="kWaiting">0</div></div></div>' +
         '<div class="card movebar" id="moveBar" hidden></div>' +
@@ -76,7 +76,7 @@
       $('unsureDrop').innerHTML = unsure.length ? unsure.map(chip).join('') :
         '<span class="none">' + (!H.dogs.length ? 'No dogs loaded yet.' : undecided.length ? 'All of them have been picked.' : 'No dog is marked with a question mark.') + '</span>';
       var chosen = dogsIn('chosen');
-      $('chosenZone').innerHTML = '<div class="zt"><span>Coming to the ' + esc(haven.name) + ', not in a room yet</span><span class="n">' + chosen.length + '</span></div><div class="drop">' +
+      $('chosenZone').innerHTML = '<div class="zt"><span>Coming to / currently at the ' + esc(haven.name) + ', not in a room yet</span><span class="n">' + chosen.length + '</span></div><div class="drop">' +
         (chosen.length ? chosen.map(chip).join('') : '<span class="none">Drag dogs here from the list.</span>') + '</div>' + putHere('chosen');
       $('rooms').innerHTML = rooms.map(function (r) {
         var d = dogsIn(r.id);
