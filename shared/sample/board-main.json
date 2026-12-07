@@ -1,0 +1,12 @@
+{
+ "haven": "Main Haven",
+ "builds": [],
+ "notes": [
+  {
+   "id": "m1",
+   "time": "2026-11-12T10:00:00Z",
+   "text": "Sample message: who should stay at the Main Haven?",
+   "author": "Sample"
+  }
+ ]
+}

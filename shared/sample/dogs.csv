@@ -1,8 +1,8 @@
 #,Dog Name,Current Location,Proposed Location,Guardian,Sleeping position,Gender
 1,Bhindi (Valad Pup),Main Haven,New Haven,,,F
-2,Blackie,Main Haven,New Haven,,,M
-3,Bubu,Main Haven,New Haven,,,F
-4,Buster,Main Haven,New Haven,,,M
+2,Blackie,New Haven,New Haven,,,M
+3,Bubu,New Haven,New Haven,,,F
+4,Buster,New Haven,New Haven,,,M
 5,Cheepu,Main Haven,New Haven,,,F
 6,Dungeli,Main Haven,New Haven,,,M
 7,Feevi,Main Haven,New Haven,,,F
@@ -10,7 +10,7 @@
 9,Gunita,Main Haven,New Haven,,,F
 10,Ivy,Main Haven,New Haven,,,M
 11,Kanji,Main Haven,New Haven,,,F
-12,Kokku,Main Haven,New Haven,,,M
+12,Kokku,New Haven,Old Haven,,,M
 13,Kurumban,Main Haven,New Haven,,,F
 14,Laddu (Valad Pup),Main Haven,New Haven,,,M
 15,Lumbi,Main Haven,New Haven,,,F
@@ -26,12 +26,13 @@
 25,Rava (Valad Pup),Main Haven,New Haven,,,F
 26,Socru,Main Haven,New Haven,,,M
 27,Stella,Main Haven,New Haven,,,F
-28,Tamu,Main Haven,New Haven,,,M
-29,Teety,Main Haven,New Haven,,,F
+28,Tamu,Puppy Haven,External,,,M
+29,Teety,Annexe,?,,,F
 30,Telly,Main Haven,New Haven,,,M
-31,Timmy,Main Haven,New Haven,,,F
+31,Timmy,Main Haven,Old Haven,,,F
 32,Veebukka,Main Haven,New Haven,,,M
-33,Vellu,Main Haven,New Haven,,,F
-34,Yoyo,Main Haven,New Haven,,,M
-35,Zed,Main Haven,New Haven,,,F
-36,Zuumba,Main Haven,New Haven,,,M
+33,Vellu,Main Haven,Old Haven,,,F
+34,Yoyo,Old Haven,Old Haven,,,M
+35,Zed,Old Haven,?,,,F
+36,Zuumba,Puppy Haven,New Haven,,,M
+37,Muffin,New Haven,New Haven,,,F
