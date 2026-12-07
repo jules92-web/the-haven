@@ -50,7 +50,7 @@
               '<span><i class="sw door"></i>Door</span></div>' +
             '<p class="small" style="margin:8px 0 0">' + esc(map.footnote) + '</p></section>' +
           '<details class="card listview"><summary>See every room as a list</summary><div class="rooms" id="rooms"></div></details>' +
-          '<div class="row"><button class="btn" id="copyMine" type="button">Copy my plan as text</button><span class="small" id="copyMsg" role="status"></span></div>' +
+          '<div class="row"><button class="btn" id="copyMine" type="button">Copy my plan as text</button><button class="btn" type="button" data-save="mine" data-kind="png">Save as picture (PNG)</button><button class="btn" type="button" data-save="mine" data-kind="pdf">Save as PDF</button><span class="small" id="copyMsg" role="status"></span></div>' +
           '<div class="small" id="saved"></div></div></div>' +
         H.plansHtml(map) + B.discussionHtml();
     }
@@ -250,7 +250,7 @@
       return missing;
     }
 
-    plans = H.startPlans({ rooms: rooms, renamed: renamed, currentPlan: currentPlan, load: load, undo: undo, title: opts.title });
+    plans = H.startPlans({ map: map, showPlanned: function () { return $('showPlanned').checked; }, rooms: rooms, renamed: renamed, currentPlan: currentPlan, load: load, undo: undo, title: opts.title });
     B.start();
     restore(); render();
     if ($('planbox').clientWidth < 600) $('planbox').scrollLeft = (map.startAt || 0) * ZOOMS[0];
