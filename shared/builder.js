@@ -77,7 +77,8 @@
         '<span class="none">' + (!H.dogs.length ? 'No dogs loaded yet.' : undecided.length ? 'All of them have been picked.' : 'No dog is marked with a question mark.') + '</span>';
       var chosen = dogsIn('chosen');
       $('chosenZone').innerHTML = '<div class="zt"><span>Coming to / currently at the ' + esc(haven.name) + ', not in a room yet</span><span class="n">' + chosen.length + '</span></div><div class="drop">' +
-        (chosen.length ? chosen.map(chip).join('') : '<span class="none">Drag dogs here from the list.</span>') + '</div>' + putHere('chosen');
+        (chosen.length ? chosen.map(chip).join('') : '<span class="none">Drag dogs here from the list.</span>') + '</div>' +
+        '<div class="row chosen-btns">' + putHere('chosen') + (chosen.length ? '<button type="button" class="btn" data-clear-chosen="1">Clear this list</button>' : '') + '</div>';
       $('rooms').innerHTML = rooms.map(function (r) {
         var d = dogsIn(r.id);
         return '<div class="zone" data-zone="' + r.id + '"><div class="zt"><span>' + esc(r.name) + '</span><span class="n">' + d.length + '</span></div><div class="drop">' +
@@ -224,6 +225,13 @@
     $('clear').addEventListener('click', function () {
       if (!Object.keys(S.place).length) { H.notice('Already empty.'); return; }
       replace({}, 'Started again from empty.');
+    });
+
+    // Sends everyone not in a room yet back to All dogs. Dogs already in rooms stay where they are.
+    H.onClick('data-clear-chosen', function () {
+      var next = {}, n = 0;
+      Object.keys(S.place).forEach(function (d) { if (S.place[d] === 'chosen') n++; else next[d] = S.place[d]; });
+      replace(next, 'Cleared ' + n + (n === 1 ? ' dog' : ' dogs') + ' from the list. Dogs already in rooms stay put.');
     });
 
     // ---------- saving on this device ----------
