@@ -59,10 +59,7 @@
     function dogsIn(zone) { return H.dogs.filter(function (n) { return zoneOf(n) === zone; }); }
 
     // ---------- rendering ----------
-    function chip(name) {
-      var g = H.sex(name);
-      return '<button type="button" class="dchip" data-dog="' + esc(name) + '" aria-pressed="' + (S.sel === name) + '" aria-label="' + esc(short(name) + ', ' + H.sexWord(g)) + '"><i class="sx ' + g + '"></i>' + esc(short(name)) + '</button>';
-    }
+    function chip(name) { return H.chip(name, 'data-dog="' + esc(name) + '" aria-pressed="' + (S.sel === name) + '"'); }
     function putHere(zone) {
       if (!S.sel || zoneOf(S.sel) === zone) return '';
       return '<button type="button" class="here" data-put="' + zone + '">Put ' + esc(short(S.sel)) + ' here</button>';

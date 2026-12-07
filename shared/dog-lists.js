@@ -13,13 +13,9 @@
       '<section class="card"><h2>All dogs <span id="allN"></span></h2><input type="search" id="search" placeholder="Find a dog…" aria-label="Find a dog in the full list" autocomplete="off"><div class="dlist" id="all"></div>' + H.sexLegend + '</section>' +
       B.discussionHtml() });
 
-    function chip(n) {
-      var g = H.sex(n);
-      return '<span class="dchip"><i class="sx ' + g + '"></i>' + esc(H.short(n)) + '<span class="sr">, ' + H.sexWord(g) + '</span></span>';
-    }
     function fill(id, dogs, empty) {
       $(id + 'N').textContent = H.dogs.length ? '(' + dogs.length + ')' : '';
-      $(id).innerHTML = dogs.length ? dogs.map(chip).join('') : '<span class="small">' + (H.dogs.length ? empty : 'No dogs loaded yet.') + '</span>';
+      $(id).innerHTML = dogs.length ? dogs.map(function (n) { return H.chip(n); }).join('') : '<span class="small">' + (H.dogs.length ? empty : 'No dogs loaded yet.') + '</span>';
     }
     function render() {
       var q = search.trim().toLowerCase();

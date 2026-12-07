@@ -81,7 +81,18 @@
   H.dogsUndecided = function () { return H.dogs.filter(function (n) { return String(H.info[n].proposed || '').trim() === '?'; }); };
   H.sex = function (name) { var g = String((H.info[name] || {}).gender || '').trim().toUpperCase(); return g === 'M' || g === 'F' ? g : ''; };
   H.sexWord = function (g) { return g === 'M' ? 'male' : g === 'F' ? 'female' : 'sex not listed'; };
-  H.sexLegend = '<div class="legend"><span><i class="sx M"></i>Male</span><span><i class="sx F"></i>Female</span><span><i class="sx"></i>Not listed</span></div>';
+  H.sexLegend = '<div class="legend"><span class="key"><i class="sx M"></i>Male</span><span class="key"><i class="sx F"></i>Female</span><span class="key"><i class="sx"></i>Not listed</span></div>';
+
+  // A dog name chip: the dog's own colour, a male/female dot, then the name.
+  // The dot is only colour, so every chip also says "male" or "female" to screen readers and on hover.
+  // With attrs it is a button that can be picked up; without, it is just a label.
+  H.chip = function (name, attrs) {
+    var g = H.sex(name), short = H.short(name), said = H.esc(short + ', ' + H.sexWord(g));
+    var inner = '<i class="sx ' + g + '" aria-hidden="true"></i>' + H.esc(short);
+    var style = ' style="--c:' + H.chipColour(name) + '" title="' + said + '"';
+    return attrs ? '<button type="button" class="dchip"' + style + ' aria-label="' + said + '" ' + attrs + '>' + inner + '</button>'
+      : '<span class="dchip"' + style + '>' + inner + '<span class="sr">, ' + H.sexWord(g) + '</span></span>';
+  };
 
   var lastDogsJson = '', dogsOk = 0, dogNotice = '';
   H.loadDogs = function (onChange) {

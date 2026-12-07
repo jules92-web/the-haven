@@ -3,7 +3,7 @@
 (function () {
   var H = window.Haven, esc = H.esc;
   var FONT = "'Libre Baskerville', Baskerville, 'Iowan Old Style', Georgia, 'Noto Serif', serif";
-  var FS = 32, LINE = 36, CHIP = 52, GAP = 8, PAD = 8, LEFT = 40, RIGHT = 14;   // dog name chips, in map units
+  var FS = 32, LINE = 36, CHIP = 52, GAP = 8, PAD = 8, LEFT = 44, RIGHT = 14, EVEN = 150;   // dog name chips, in map units
   var ctx = document.createElement('canvas').getContext('2d');
   function textWidth(t) { ctx.font = FS + 'px ' + FONT; return ctx.measureText(t).width * 1.04; }
 
@@ -20,15 +20,22 @@
   function narrowest(name) { return Math.max.apply(null, H.short(name).split(/\s+/).map(textWidth)) + LEFT + RIGHT; }
 
   // Places chips left to right, then on new rows.
-  function flow(dogs, width) {
+  function flow(dogs, width, min) {
     var x = 0, y = 0, rowH = 0;
     var chips = dogs.map(function (name) {
       var c = chipFor(name, width);
+      c.w = Math.max(c.w, Math.min(min, width));
       if (x && x + c.w > width + 0.5) { x = 0; y += rowH + GAP; rowH = 0; }
       c.x = x; c.y = y; x += c.w + GAP; rowH = Math.max(rowH, c.h);
       return c;
     });
     return { chips: chips, height: y + rowH };
+  }
+
+  // Chips of an even width look tidier; use them unless that would make the space taller.
+  function tidy(dogs, width) {
+    var even = flow(dogs, width, EVEN), tight = flow(dogs, width, 0);
+    return even.height <= tight.height ? even : tight;
   }
 
   // Turns map positions into screen positions, adding room only inside the spans that "need" it.
@@ -63,7 +70,7 @@
           return { from: z.box[0], to: z.box[2], size: Math.max.apply(null, dogs[z.id].map(narrowest)) + 2 * PAD };
         }));
         var laid = {};
-        map.zones.forEach(function (z) { if (dogs[z.id].length) laid[z.id] = flow(dogs[z.id], X(z.box[2]) - X(z.box[0]) - 2 * PAD); });
+        map.zones.forEach(function (z) { if (dogs[z.id].length) laid[z.id] = tidy(dogs[z.id], X(z.box[2]) - X(z.box[0]) - 2 * PAD); });
         var Y = stretcher(map.height, map.zones.filter(function (z) { return laid[z.id]; }).map(function (z) {
           return { from: z.box[1], to: z.box[3], size: laid[z.id].height + 2 * PAD };
         }));
@@ -121,10 +128,9 @@
           var x0 = X(z.box[0]) + PAD, y0 = Y(z.box[1]) + PAD;
           laid[z.id].chips.forEach(function (c) {
             var x = x0 + c.x, y = y0 + c.y, mid = y + c.h / 2, g = H.sex(c.name);
-            var mark = g === 'F' ? '<rect class="f" x="' + r1(x + 12) + '" y="' + r1(mid - 8) + '" width="16" height="16" transform="rotate(45 ' + r1(x + 20) + ' ' + r1(mid) + ')"/>'
-              : '<circle class="' + (g === 'M' ? 'm' : 'u') + '" cx="' + r1(x + 20) + '" cy="' + r1(mid) + '" r="9"/>';
-            out.push('<g class="schip" data-dog="' + esc(c.name) + '" data-in="' + z.id + '" role="button" tabindex="0" aria-pressed="' + (view.sel === c.name) + '" aria-label="' + esc(H.short(c.name) + ', ' + H.sexWord(g)) + '">' +
-              '<rect class="bg" x="' + r1(x) + '" y="' + r1(y) + '" width="' + r1(c.w) + '" height="' + c.h + '" rx="8"/>' + mark +
+            var mark = '<circle class="' + (g === 'M' ? 'm' : g === 'F' ? 'f' : 'u') + '" cx="' + r1(x + 22) + '" cy="' + r1(mid) + '" r="10"/>';
+            out.push('<g class="schip" data-dog="' + esc(c.name) + '" data-in="' + z.id + '" role="button" tabindex="0" aria-pressed="' + (view.sel === c.name) + '" aria-label="' + esc(H.short(c.name) + ', ' + H.sexWord(g)) + '"><title>' + esc(H.short(c.name) + ', ' + H.sexWord(g)) + '</title>' +
+              '<rect class="bg" x="' + r1(x) + '" y="' + r1(y) + '" width="' + r1(c.w) + '" height="' + c.h + '" rx="4" fill="' + H.chipColour(c.name) + '"/>' + mark +
               '<text font-size="' + FS + '">' + c.lines.map(function (l, i) { return '<tspan x="' + r1(x + LEFT) + '" y="' + r1(y + 37 + i * LINE) + '">' + esc(l) + '</tspan>'; }).join('') + '</text></g>');
           });
         });
