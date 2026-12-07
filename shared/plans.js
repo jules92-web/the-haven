@@ -15,7 +15,7 @@
         '<p class="small" id="buildsMsg" role="status" style="margin-top:0"></p><div class="builds" id="builds"></div></section>';
   };
 
-  // builder = { rooms, renamed(zone), currentPlan(), load(place), undo(), title }
+  // builder = { map, showPlanned(), rooms, renamed(zone), currentPlan(), load(place), undo(), title }
   H.startPlans = function (builder) {
     var B = H.board, rooms = builder.rooms;
     var editing = null;          // { id, title } while the builder holds a plan the person may overwrite
@@ -49,6 +49,31 @@
       var plan = builder.currentPlan();
       if (!Object.keys(plan).length) { $('copyMsg').textContent = 'Nothing to copy yet. Add some dogs first.'; return; }
       copyText(planText($('pTitle').value.trim(), plan), $('copyMsg'));
+    });
+
+    // ---------- save as picture or PDF ----------
+    var saving = false;
+    // which = "mine" (what is in the builder) or the number of a published plan
+    H.onClick('data-save', function (which, el) {
+      var mine = which === 'mine', b = mine ? null : B.builds[+which], msg = $(mine ? 'copyMsg' : 'buildsMsg');
+      if (!mine && !b) return;
+      if (!H.dogs.length) { msg.textContent = 'The dog list has not loaded yet. Try again in a moment.'; return; }
+      var saved = mine ? builder.currentPlan() : today(b.place), place = {}, count = 0, missing = 0;
+      Object.keys(saved).forEach(function (z) {
+        place[z] = saved[z].filter(function (n) { return H.info[n]; });
+        count += place[z].length; missing += saved[z].length - place[z].length;
+      });
+      if (!count) { msg.textContent = 'Nothing to save yet. Add some dogs first.'; return; }
+      if (saving) return;
+      saving = true; msg.textContent = 'Making your file…';
+      H.exportPlan({
+        map: builder.map, place: place, missing: missing, showPlanned: builder.showPlanned(), kind: el.getAttribute('data-kind'),
+        title: (mine ? $('pTitle').value.trim() : b.title) || (mine ? 'My plan' : 'Untitled plan'),
+        author: mine ? $('pAuthor').value.trim() : b.author,
+        date: new Date(mine || !b.time ? Date.now() : b.time).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' })
+      }).then(function (name) { msg.textContent = 'Saved ' + name + '. Look in your downloads.'; })
+        .catch(function () { msg.textContent = "Couldn't make the file on this device. A screenshot of the map also works."; })
+        .then(function () { saving = false; });
     });
 
     // ---------- publishing ----------
@@ -131,7 +156,7 @@
           var l = place[r.id]; if (l && l.length) rows += '<li><b>' + esc(r.name) + ':</b> ' + l.map(function (n) { return esc(short(n)); }).join(', ') + '</li>';
         });
         return '<article class="build"><h3>' + esc(b.title || 'Untitled plan') + '</h3><div class="small">' + (b.author ? 'by ' + esc(b.author) + ' · ' : '') + esc(H.day(b.time)) + ' · ' + total + ' dogs, ' + inRooms + ' in rooms</div>' +
-          '<details data-keep="r:' + esc(b.id) + '"><summary>See the rooms</summary><ul>' + rows + '</ul></details><div class="row"><button type="button" class="btn" data-open="' + i + '">Open in the builder</button><button type="button" class="btn" data-copy="' + i + '">Copy as text</button>' + planControls(b, i) + '</div>' + commentsHtml(b, i) + '</article>';
+          '<details data-keep="r:' + esc(b.id) + '"><summary>See the rooms</summary><ul>' + rows + '</ul></details><div class="row"><button type="button" class="btn" data-open="' + i + '">Open in the builder</button><button type="button" class="btn" data-copy="' + i + '">Copy as text</button><button type="button" class="btn" data-save="' + i + '" data-kind="png">Save PNG</button><button type="button" class="btn" data-save="' + i + '" data-kind="pdf">Save PDF</button>' + planControls(b, i) + '</div>' + commentsHtml(b, i) + '</article>';
       }).join('');
       if (html === lastHtml) return;   // nothing new: leave the page (and anyone typing) alone
       var box = $('builds'), was = document.activeElement, wasId = was && box.contains(was) ? was.id : '', caret = wasId ? was.selectionStart : null;
