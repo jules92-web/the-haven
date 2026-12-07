@@ -50,6 +50,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .pool { position: sticky; top: 8px; max-height: calc(100vh - 16px); display: flex; flex-direction: column; }
 @media (max-width: 800px) { .pool { position: static; max-height: none; } }
 .pool .list { overflow-y: auto; min-height: 60px; max-height: 480px; }
+.pool .unsure-h { margin-top: 14px; }
+.pool .unsure { flex: none; overflow-y: auto; max-height: 28vh; }
+@media (max-width: 800px) { .pool .unsure { max-height: none; } }
 input[type=search], input[type=text] { width: 100%; font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); margin-bottom: 8px; }
 .zone { border: 2px dashed var(--line); border-radius: 12px; padding: 10px; background: var(--surface); min-width: 0; transition: border-color .1s, background .1s; }
 .zone.over { border-color: var(--accent); background: var(--accent-soft); border-style: solid; }

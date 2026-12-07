@@ -53,7 +53,7 @@ Never edit the Google Sheet unless Julian explicitly asks.
 
 ## Projects
 
-- `new-haven/`: **New Haven Pack Planner**. Visitors drag dogs from the full dog list into the New Haven, then into rooms and yards, publish their plan, comment on plans and use the Discussion board. The site map is data in `new-haven/map.js`; the builder logic is in `shared/`.
+- `new-haven/`: **New Haven Pack Planner**. Visitors drag dogs from the full dog list into the New Haven, then into rooms and yards (the "?" proposed-location dogs are also grouped under "Not decided yet"), publish their plan, comment on plans and use the Discussion board. The site map is data in `new-haven/map.js`; the builder logic is in `shared/`.
 - `main-haven/`: **Main Haven Pack Planner**. "Map coming soon": lists all dogs, those currently here, those planned to stay (tentative) and those with "?" as proposed location ("Not decided yet", whatever their current location), plus its own Discussion. Publishing plans is off until there is a map. To add one: create `main-haven/map.js` and have the page call `Haven.startBuilder`, as `new-haven/index.html` does.
 
 Plans, comments and messages are saved by a small Google Apps Script (`shared/apps-script.gs`) into a separate "Haven plans" Google Sheet, never haven_dogs. Tabs: Plans, Notes, Comments, Settings. Plans and Notes have a Haven column (empty counts as New Haven); comments belong to a plan. The script's web address is `BUILDS_API_URL` in `shared/config.js` (public, not a secret). After changing the script Julian must paste it into the Apps Script editor, then Deploy > Manage deployments > pencil > New version > Deploy.

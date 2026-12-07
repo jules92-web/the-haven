@@ -32,7 +32,8 @@
         '<div class="card movebar" id="moveBar" hidden></div>' +
         '<div class="builder"><section class="card pool" aria-label="All dogs"><h2>All dogs <span id="poolN"></span></h2>' +
           '<input type="search" id="search" placeholder="Find a dog…" aria-label="Find a dog" autocomplete="off">' +
-          '<div class="zone list" data-zone="pool"><div class="drop" id="poolDrop"></div></div>' + H.sexLegend + '</section>' +
+          '<div class="zone list" data-zone="pool"><div class="drop" id="poolDrop"></div></div>' +
+          '<h2 class="unsure-h">Not decided yet (?) <span id="unsureN"></span></h2><div class="zone unsure" data-zone="pool"><div class="drop" id="unsureDrop"></div></div>' + H.sexLegend + '</section>' +
           '<div class="right"><div class="zone" data-zone="chosen" id="chosenZone"></div>' +
           '<section class="card" aria-label="Site plan"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Site plan</h2>' +
             '<label class="toggle"><input type="checkbox" id="showPlanned" autocomplete="off" checked> Show planned fences</label></div>' +
@@ -68,6 +69,11 @@
       $('poolN').textContent = '(' + pool.length + ')';
       $('poolDrop').innerHTML = shownPool.length ? shownPool.map(chip).join('') :
         '<span class="none">' + (H.dogs.length ? (q ? 'No dog with that name.' : 'Everyone has been picked.') : 'No dogs loaded yet.') + '</span>';
+      // The "?" dogs also stay in All dogs; this is the same dogs, grouped.
+      var undecided = H.dogsUndecided(), unsure = undecided.filter(function (n) { return zoneOf(n) === 'pool'; });
+      $('unsureN').textContent = '(' + unsure.length + ')';
+      $('unsureDrop').innerHTML = unsure.length ? unsure.map(chip).join('') :
+        '<span class="none">' + (!H.dogs.length ? 'No dogs loaded yet.' : undecided.length ? 'All of them have been picked.' : 'No dog is marked with a question mark.') + '</span>';
       var chosen = dogsIn('chosen');
       $('chosenZone').innerHTML = '<div class="zt"><span>Coming to the ' + esc(haven.name) + ', not in a room yet</span><span class="n">' + chosen.length + '</span></div><div class="drop">' +
         (chosen.length ? chosen.map(chip).join('') : '<span class="none">Drag dogs here from the list.</span>') + '</div>' + putHere('chosen');
@@ -102,7 +108,11 @@
     document.addEventListener('click', function (e) { if (suppressClick) { suppressClick = false; e.stopPropagation(); e.preventDefault(); } }, true);
     H.onClick('data-put', function (zone) { if (S.sel) moveDog(S.sel, zone); });
     H.onClick('data-cancel', function () { S.sel = null; render(); });
-    H.onClick('data-dog', function (n) { S.sel = S.sel === n ? null : n; render(); var again = document.querySelector('[data-dog][aria-pressed="true"]'); if (again) again.focus(); });
+    H.onClick('data-dog', function (n, el) {
+      var from = el.closest('#unsureDrop') ? '#unsureDrop ' : '';   // keep focus in the list that was tapped
+      S.sel = S.sel === n ? null : n; render();
+      var again = document.querySelector(from + '[data-dog][aria-pressed="true"]'); if (again) again.focus();
+    });
     H.onClick('data-zone', function (zone, el) { if (S.sel && el.classList.contains('target')) moveDog(S.sel, zone); });
     $('search').addEventListener('input', function () { S.search = this.value; render(); $('search').focus(); });
     $('showPlanned').addEventListener('change', function () { var g = $('plannedG'); if (g) { if (this.checked) g.removeAttribute('hidden'); else g.setAttribute('hidden', ''); } });
