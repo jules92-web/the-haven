@@ -59,6 +59,7 @@ input[type=search], input[type=text] { width: 100%; font: inherit; padding: 8px 
 .zone .drop { display: flex; flex-wrap: wrap; gap: 6px; min-height: 34px; align-content: flex-start; }
 .zone .none { color: var(--muted); font-size: 13px; align-self: center; }
 .here { border: 1px solid var(--accent); background: var(--accent-soft); color: var(--ink); border-radius: 999px; padding: 2px 10px; font-size: 13px; font-weight: 600; }
+.chosen-btns:not(:empty) { margin-top: 10px; }
 .rooms { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
 .right { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 /* Dog name chips. The pool colour and the dark text are the same in light and dark mode. */
