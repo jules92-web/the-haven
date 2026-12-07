@@ -77,6 +77,8 @@
   H.atHaven = function (value) { return H.haven.match.indexOf(String(value || '').replace(/\s+/g, ' ').trim().toLowerCase()) >= 0; };
   H.dogsCurrentlyHere = function () { return H.dogs.filter(function (n) { return H.atHaven(H.info[n].current); }); };
   H.dogsPlannedHere = function () { return H.dogs.filter(function (n) { return H.atHaven(H.info[n].proposed); }); };
+  // A "?" in Proposed Location: nobody has decided yet, so it belongs to neither Haven.
+  H.dogsUndecided = function () { return H.dogs.filter(function (n) { return String(H.info[n].proposed || '').trim() === '?'; }); };
   H.sex = function (name) { var g = String((H.info[name] || {}).gender || '').trim().toUpperCase(); return g === 'M' || g === 'F' ? g : ''; };
   H.sexWord = function (g) { return g === 'M' ? 'male' : g === 'F' ? 'female' : 'sex not listed'; };
   H.sexLegend = '<div class="legend"><span><i class="sx M"></i>Male</span><span><i class="sx F"></i>Female</span><span><i class="sx"></i>Not listed</span></div>';

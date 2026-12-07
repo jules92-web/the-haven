@@ -9,7 +9,7 @@
     }
     H.page({ title: opts.title, other: opts.other, sub: 'Who is at the ' + haven.name + ' now, and who is planned to stay.', body:
       '<div class="card soon"><strong>Map coming soon</strong><span class="small">Once the ' + esc(haven.name) + ' map is ready you will be able to drag dogs onto it and publish plans. Publishing plans is switched off until then.</span></div>' +
-      '<div class="dlists">' + card('here', 'Currently here') + card('planned', 'Planned to stay here (tentative)') + '</div>' +
+      '<div class="dlists">' + card('here', 'Currently here') + card('planned', 'Planned to stay here (tentative)') + card('undecided', 'Not decided yet (?)') + '</div>' +
       '<section class="card"><h2>All dogs <span id="allN"></span></h2><input type="search" id="search" placeholder="Find a dog…" aria-label="Find a dog in the full list" autocomplete="off"><div class="dlist" id="all"></div>' + H.sexLegend + '</section>' +
       B.discussionHtml() });
 
@@ -25,6 +25,7 @@
       var q = search.trim().toLowerCase();
       fill('here', H.dogsCurrentlyHere(), 'No dog is marked as currently here.');
       fill('planned', H.dogsPlannedHere(), 'No dog is marked as planned to stay here.');
+      fill('undecided', H.dogsUndecided(), 'No dog is marked with a question mark.');
       fill('all', q ? H.dogs.filter(function (n) { return n.toLowerCase().indexOf(q) >= 0; }) : H.dogs, 'No dog with that name.');
       if (q) $('allN').textContent = '';
     }
