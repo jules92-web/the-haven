@@ -62,7 +62,7 @@
     function r1(v) { return Math.round(v * 10) / 10; }
 
     return {
-      // view = { sel, zoneOf(name), dogsIn(zoneId), showPlanned }. Returns the drawn size in map units.
+      // view = { sel, zoneOf(name), dogsIn(zoneId), showFences }. Returns the drawn size in map units.
       render: function (svg, view) {
         var dogs = {};
         map.zones.forEach(function (z) { dogs[z.id] = view.dogsIn(z.id); });
@@ -103,7 +103,7 @@
             '<polygon class="shape" points="' + pts(z.area) + '" fill="transparent"/>' + rect(z.box, 'class="dropbox"') + '</g>');
         });
 
-        out.push('<g class="planned-g" id="plannedG"' + (view.showPlanned ? '' : ' hidden') + ' pointer-events="none">');
+        out.push('<g class="fences-g" id="fencesG"' + (view.showFences ? '' : ' hidden') + ' pointer-events="none">');
         map.fences.forEach(function (f) { out.push('<polyline points="' + pts(f) + '" fill="none" stroke="' + C.fence + '" stroke-width="6" stroke-dasharray="9 8"/>'); });
         map.gates.forEach(function (g) { out.push(rect(g, 'fill="' + C.fence + '"')); });
         out.push('</g><g pointer-events="none">');

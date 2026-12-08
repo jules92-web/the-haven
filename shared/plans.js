@@ -15,7 +15,7 @@
         '<p class="small" id="buildsMsg" role="status" style="margin-top:0"></p><div class="builds" id="builds"></div></section>';
   };
 
-  // builder = { map, showPlanned(), rooms, renamed(zone), currentPlan(), load(place), undo(), title }
+  // builder = { map, showFences(), rooms, renamed(zone), currentPlan(), load(place), undo(), title }
   H.startPlans = function (builder) {
     var B = H.board, rooms = builder.rooms;
     var editing = null;          // { id, title } while the builder holds a plan the person may overwrite
@@ -67,7 +67,7 @@
       if (saving) return;
       saving = true; msg.textContent = 'Making your file…';
       H.exportPlan({
-        map: builder.map, place: place, missing: missing, showPlanned: builder.showPlanned(), kind: el.getAttribute('data-kind'),
+        map: builder.map, place: place, missing: missing, showFences: builder.showFences(), kind: el.getAttribute('data-kind'),
         title: (mine ? $('pTitle').value.trim() : b.title) || (mine ? 'My plan' : 'Untitled plan'),
         author: mine ? $('pAuthor').value.trim() : b.author,
         date: new Date(mine || !b.time ? Date.now() : b.time).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' })

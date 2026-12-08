@@ -39,14 +39,14 @@
           '<h2 class="unsure-h">Not decided yet (?) <span id="unsureN"></span></h2><div class="zone unsure" data-zone="pool"><div class="drop" id="unsureDrop"></div></div>' + H.sexLegend + '</section>' +
           '<div class="right"><div class="zone" data-zone="chosen" id="chosenZone"></div>' +
           '<section class="card" id="planCard" aria-label="Site plan"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Site plan</h2>' +
-            '<label class="toggle"><input type="checkbox" id="showPlanned" autocomplete="off" checked> Show planned fences</label></div>' +
+            '<label class="toggle"><input type="checkbox" id="showFences" autocomplete="off" checked> Show fences and gates</label></div>' +
             '<div class="row zoombar"><button type="button" class="btn" id="zoomOut" aria-label="Zoom out">&minus;</button><button type="button" class="btn" id="zoomIn" aria-label="Zoom in">+</button>' +
               '<button type="button" class="btn" id="zoomAll" aria-pressed="false">Whole map</button><button type="button" class="btn" id="fullToggle" aria-pressed="false">Full screen</button><span class="small">Swipe or scroll to move around. Drop dogs in the outlined boxes.</span></div>' +
             '<div class="planbox" id="planbox" tabindex="0" aria-label="Site plan, scrolls sideways"><svg id="plan" role="group" aria-label="Site plan of the ' + esc(haven.name) + '. Drop dogs into rooms and yards."></svg></div>' +
             '<div class="plegend">' +
               '<span><i class="sw box"></i>Dog area</span>' +
-              '<span><i class="sw fence"></i>Planned fence</span>' +
-              '<span><i class="sw gate"></i>Planned gate</span>' +
+              '<span><i class="sw fence"></i>Fence</span>' +
+              '<span><i class="sw gate"></i>Gate</span>' +
               '<span><i class="sw door"></i>Door</span></div>' +
             '<p class="small" style="margin:8px 0 0">' + esc(map.footnote) + '</p></section>' +
           '<details class="card listview"><summary>See every room as a list</summary><div class="rooms" id="rooms"></div></details>' +
@@ -84,7 +84,7 @@
         return '<div class="zone" data-zone="' + r.id + '"><div class="zt"><span>' + esc(r.name) + '</span><span class="n">' + d.length + '</span></div><div class="drop">' +
           (d.length ? d.map(chip).join('') : '<span class="none">Empty</span>') + '</div>' + putHere(r.id) + '</div>';
       }).join('');
-      size = view.render($('plan'), { sel: S.sel, zoneOf: zoneOf, dogsIn: dogsIn, showPlanned: $('showPlanned').checked });
+      size = view.render($('plan'), { sel: S.sel, zoneOf: zoneOf, dogsIn: dogsIn, showFences: $('showFences').checked });
       sizeMap();
       var placed = H.dogs.filter(function (n) { var z = zoneOf(n); return z !== 'pool' && z !== 'chosen'; }).length;
       $('kChosen').textContent = chosen.length + placed;
@@ -152,7 +152,7 @@
     });
     H.onClick('data-zone', function (zone, el) { if (S.sel && el.classList.contains('target')) moveDog(S.sel, zone); });
     $('search').addEventListener('input', function () { S.search = this.value; render(); $('search').focus(); });
-    $('showPlanned').addEventListener('change', function () { var g = $('plannedG'); if (g) { if (this.checked) g.removeAttribute('hidden'); else g.setAttribute('hidden', ''); } });
+    $('showFences').addEventListener('change', function () { var g = $('fencesG'); if (g) { if (this.checked) g.removeAttribute('hidden'); else g.setAttribute('hidden', ''); } });
 
     // Press-and-drag (mouse and touch). Touch needs a short hold so scrolling still works.
     document.addEventListener('pointerdown', function (e) {
@@ -276,7 +276,7 @@
       return missing;
     }
 
-    plans = H.startPlans({ map: map, showPlanned: function () { return $('showPlanned').checked; }, rooms: rooms, renamed: renamed, currentPlan: currentPlan, load: load, undo: undo, title: opts.title });
+    plans = H.startPlans({ map: map, showFences: function () { return $('showFences').checked; }, rooms: rooms, renamed: renamed, currentPlan: currentPlan, load: load, undo: undo, title: opts.title });
     B.start();
     restore(); render();
     if ($('planbox').clientWidth < 600) $('planbox').scrollLeft = (map.startAt || 0) * ZOOMS[0];

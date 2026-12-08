@@ -5,7 +5,7 @@
   var MAX_PIXELS = 12e6;   // phones refuse very large pictures
   // The page's stylesheet doesn't travel with the map, so its dog chips and boxes are styled again here.
   var STYLE = '.mz .dropbox{fill:none;stroke:#f7e5ba;stroke-width:1.5}.schip text{fill:#082319}.schip circle{stroke:#082319;stroke-width:2.5}' +
-    '.schip .m{fill:#285b86}.schip .f{fill:#a33e65}.schip .u{fill:#fff}.planned-g[hidden]{display:none}';
+    '.schip .m{fill:#285b86}.schip .f{fill:#a33e65}.schip .u{fill:#fff}.fences-g[hidden]{display:none}';
 
   function dataUrl(src) {
     return fetch(src).then(function (r) { if (!r.ok) throw new Error('picture'); return r.blob(); }).then(function (blob) {
@@ -17,9 +17,9 @@
   }
 
   // The map as a standalone image, with the leaf pictures packed inside it.
-  function mapImage(map, place, showPlanned) {
+  function mapImage(map, place, showFences) {
     var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    var size = H.mapView(map).render(svg, { sel: null, zoneOf: function () {}, dogsIn: function (z) { return place[z] || []; }, showPlanned: showPlanned });
+    var size = H.mapView(map).render(svg, { sel: null, zoneOf: function () {}, dogsIn: function (z) { return place[z] || []; }, showFences: showFences });
     svg.setAttribute('width', size.width); svg.setAttribute('height', size.height);
     var style = document.createElementNS('http://www.w3.org/2000/svg', 'style'); style.textContent = STYLE; svg.insertBefore(style, svg.firstChild);
     return Promise.all(Array.prototype.map.call(svg.querySelectorAll('image'), function (el) {
@@ -63,7 +63,6 @@
     [['M', 'Male'], ['F', 'Female'], ['', 'Not listed']].forEach(function (k) {
       c.font = '38px ' + SERIF; var w = c.measureText(k[1]).width + 84; chip('', kx, y + 30, w, '#f5ebd8', k[1], k[0]); kx += w + 14;
     });
-    if (opts.showPlanned) text('Yellow fences and gates are planned, not built yet.', kx + 30, y + 73, 34);
     if (opts.missing) text(opts.missing + (opts.missing === 1 ? ' dog is' : ' dogs are') + ' no longer in the dog list and left out.', PAD, y + 140, 34);
     return canvas;
   }
@@ -104,10 +103,10 @@
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
   }
 
-  // opts = { map, place (zone -> dog names), title, author, date, showPlanned, missing, kind: 'png' | 'pdf' }
+  // opts = { map, place (zone -> dog names), title, author, date, showFences, missing, kind: 'png' | 'pdf' }
   H.exportPlan = function (opts) {
     var name = 'haven-' + (opts.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'plan') + '.' + opts.kind;
-    return mapImage(opts.map, opts.place, opts.showPlanned).then(function (m) {
+    return mapImage(opts.map, opts.place, opts.showFences).then(function (m) {
       var canvas = draw(opts, m);
       return opts.kind === 'pdf' ? toPdf(canvas) : toBlob(canvas, 'image/png');
     }).then(function (blob) { download(blob, name); return name; });
