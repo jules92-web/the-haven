@@ -38,10 +38,10 @@
           '<div class="zone list" data-zone="pool"><div class="drop" id="poolDrop"></div></div>' +
           '<h2 class="unsure-h">Not decided yet (?) <span id="unsureN"></span></h2><div class="zone unsure" data-zone="pool"><div class="drop" id="unsureDrop"></div></div>' + H.sexLegend + '</section>' +
           '<div class="right"><div class="zone" data-zone="chosen" id="chosenZone"></div>' +
-          '<section class="card" aria-label="Site plan"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Site plan</h2>' +
+          '<section class="card" id="planCard" aria-label="Site plan"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Site plan</h2>' +
             '<label class="toggle"><input type="checkbox" id="showPlanned" autocomplete="off" checked> Show planned fences</label></div>' +
             '<div class="row zoombar"><button type="button" class="btn" id="zoomOut" aria-label="Zoom out">&minus;</button><button type="button" class="btn" id="zoomIn" aria-label="Zoom in">+</button>' +
-              '<button type="button" class="btn" id="zoomAll" aria-pressed="false">Whole map</button><span class="small">Swipe or scroll to move around. Drop dogs in the outlined boxes.</span></div>' +
+              '<button type="button" class="btn" id="zoomAll" aria-pressed="false">Whole map</button><button type="button" class="btn" id="fullToggle" aria-pressed="false">Full screen</button><span class="small">Swipe or scroll to move around. Drop dogs in the outlined boxes.</span></div>' +
             '<div class="planbox" id="planbox" tabindex="0" aria-label="Site plan, scrolls sideways"><svg id="plan" role="group" aria-label="Site plan of the ' + esc(haven.name) + '. Drop dogs into rooms and yards."></svg></div>' +
             '<div class="plegend">' +
               '<span><i class="sw box"></i>Dog area</span>' +
@@ -102,7 +102,9 @@
 
     // ---------- zoom ----------
     function sizeMap() {
-      var scale = whole ? $('planbox').clientWidth / size.width : ZOOMS[zoom];
+      var box = $('planbox'), fit = box.clientWidth / size.width;
+      if (isFull()) fit = Math.min(fit, box.clientHeight / size.height);   // in full screen, "Whole map" shows all of it
+      var scale = whole ? fit : ZOOMS[zoom];
       $('plan').style.width = Math.floor(size.width * scale) + 'px';
       $('plan').style.height = Math.floor(size.height * scale) + 'px';
       $('zoomOut').disabled = !whole && zoom === 0; $('zoomIn').disabled = !whole && zoom === ZOOMS.length - 1;
@@ -118,6 +120,19 @@
     $('zoomIn').addEventListener('click', function () { setZoom(whole ? 0 : zoom + 1, false); });
     $('zoomAll').addEventListener('click', function () { setZoom(zoom, !whole); });
     window.addEventListener('resize', function () { if (whole) sizeMap(); });
+
+    // ---------- full screen ----------
+    // Covers the page with the map. Done with styling, because iPhones have no real full screen for this.
+    function isFull() { return $('planCard').classList.contains('full'); }
+    function setFull(on) {
+      $('planCard').classList.toggle('full', on);
+      document.body.classList.toggle('mapfull', on);
+      $('fullToggle').textContent = on ? 'Exit full screen' : 'Full screen';
+      $('fullToggle').setAttribute('aria-pressed', on);
+      sizeMap();
+      if (!on) $('planCard').scrollIntoView({ block: 'nearest' });
+    }
+    $('fullToggle').addEventListener('click', function () { setFull(!isFull()); });
 
     // ---------- moving dogs ----------
     function moveDog(name, zone) {
@@ -168,7 +183,10 @@
       if (!drag || !drag.on) return;
       var x = drag.px, y = drag.py, box = $('planbox'), r = box.getBoundingClientRect(), moved = false, EDGE = 48, STEP = 10;
       var down = y > window.innerHeight - EDGE ? STEP : y < EDGE ? -STEP : 0;
-      if (down) { var was = window.scrollY; window.scrollBy(0, down); moved = window.scrollY !== was; }
+      if (down) {
+        var scroller = isFull() ? box : document.scrollingElement, was = scroller.scrollTop;
+        scroller.scrollTop += down; moved = scroller.scrollTop !== was;
+      }
       if (y > r.top && y < r.bottom) {
         var side = x > r.right - EDGE ? STEP : x < r.left + EDGE ? -STEP : 0;
         if (side) { var left = box.scrollLeft; box.scrollLeft += side; moved = moved || box.scrollLeft !== left; }
@@ -202,7 +220,7 @@
     document.addEventListener('keydown', function (e) {
       if ((e.key === 'Enter' || e.key === ' ') && e.target.namespaceURI && /svg/.test(e.target.namespaceURI) && e.target.getAttribute && e.target.getAttribute('role') === 'button') { e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
     });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (drag && drag.on) endDrag(false); else if (S.sel) { S.sel = null; render(); } } });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (drag && drag.on) endDrag(false); else if (S.sel) { S.sel = null; render(); } else if (isFull()) setFull(false); } });
 
     // ---------- starting points ----------
     function undo() { if (S.undo == null) return; S.place = JSON.parse(S.undo); S.undo = null; H.notice(''); render(); }
