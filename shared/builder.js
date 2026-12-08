@@ -48,7 +48,7 @@
               '<span><i class="sw fence"></i>Fence</span>' +
               '<span><i class="sw gate"></i>Gate</span>' +
               '<span><i class="sw door"></i>Door</span></div>' +
-            '<p class="small" style="margin:8px 0 0">' + esc(map.footnote) + '</p></section>' +
+            '</section>' +
           '<details class="card listview"><summary>See every room as a list</summary><div class="rooms" id="rooms"></div></details>' +
           '<div class="row"><button class="btn" id="copyMine" type="button">Copy my plan as text</button><button class="btn" type="button" data-save="mine" data-kind="png">Save as picture (PNG)</button><button class="btn" type="button" data-save="mine" data-kind="pdf">Save as PDF</button><span class="small" id="copyMsg" role="status"></span></div>' +
           '<div class="small" id="saved"></div></div></div>' +
