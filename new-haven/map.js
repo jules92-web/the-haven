@@ -1,6 +1,6 @@
 // The New Haven site map, as data only. shared/map-view.js draws it.
 // Taken from the design PDF (New-haven-map-v4), drawn to scale, in the PDF's own units.
-// One change is not in that PDF yet: the planned gate between Welcome Crew and Sun Deck was
+// One change is not in that PDF yet: the gate shown between Welcome Crew and Sun Deck was
 // dropped, so the strip along the front of the house is one yard (yardC1).
 window.HAVEN_MAP = {
   width: 3699.9,
@@ -40,7 +40,7 @@ window.HAVEN_MAP = {
   stairs: [[1059.9,896.7,1113.8,915.5],[1059.9,878.1,1113.8,896.8],[1059.9,859.2,1113.8,878],[1059.9,840.6,1113.8,859.4],[1059.9,821.4,1113.8,840.2],[1059.9,802.8,1113.8,821.6],[1059.9,765.4,1113.8,784.2],[1059.9,783.9,1113.8,802.7],[1059.9,746.4,1113.8,765.2],[1059.9,727.7,1113.8,746.5],[1059.9,709.1,1113.8,727.9],[1059.9,690.4,1113.8,709.2],[1059.9,672,1113.8,690.5]],
   pool: [352.5,1532.5,513.9,1734.3],
   rules: [[[915,1639],[2599,1642]],[[2865,645],[3475,645]]],
-  // Yellow fences (dotted) and gates (solid). Treated as planned, not built yet.
+  // Yellow fences (dotted) and gates (solid). All of them are built.
   fences: [
     [[1056.4,674.4],[1056.4,670.4],[1060.4,670.4]],
     [[1065.3,670.4],[1082.3,670.4]],

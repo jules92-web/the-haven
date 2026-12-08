@@ -43,10 +43,10 @@ Never edit the Google Sheet unless Julian explicitly asks.
 - **New Haven**: the new central site. Dogs have a *current* and a *proposed* location in the Dog Database. Proposed is tentative, and labels must say "(tentative)".
 - **Main Haven or Old Haven** mean the same place for the planners. The New Haven page matches exactly "New Haven"; the Main Haven page matches exactly "Main Haven" or "Old Haven" and nothing else (not Puppy Haven). This applies to both the current and proposed columns.
 - New Haven spaces (names from the map design, with older names that mean the same): **The Hearth** (Room 1), **The Nook** (Room 2), **The Cubhouse** (Room 3), **The Nest** (Room 4), **The Den** (Room 5), **The Cove** (Room 6), **Terrace**, **Kitchen**, **The Wiggle Club** (Yard A), **Hideaway** (Yard B; **Plan B means Yard B**), **Paddock** (Yard D) and **Coffee Grove** (Yard E). Paddock and Coffee Grove continue downhill.
-- The strip along the front of the house is **one yard, Welcome Crew / Sun Deck** (id `yardC1`). It replaces Welcome Zone, Yard C interlock, Yard C1 and Yard C2: the planned gate that split it was dropped. **Starboard** (Yard C3, formerly "Interlock K") is separate.
+- The strip along the front of the house is **one yard, Welcome Crew / Sun Deck** (id `yardC1`). It replaces Welcome Zone, Yard C interlock, Yard C1 and Yard C2: the gate that was to split it was dropped. **Starboard** (Yard C3, formerly "Interlock K") is separate.
 - Not dog areas: **W.C.**, **S** (storage), **The Paw Path** and **Cove Alley**. Also on the map: Pool, Driveway, Carpark, 2-wheeler park, Poo hole.
 - Dogs are dropped into the outlined box in each room or yard; a space is a dog area if it has a box.
-- Yellow dotted fences and solid yellow gates on the map are **planned, not built**, and the legend says so. White bars are doors.
+- Yellow dotted fences and solid yellow gates on the map are **all built** (Julian, 8 Dec 2026). Never label them as planned. White bars are doors.
 - Only vaccinated dogs go into the main haven.
 
 ## Before you say a project is done
