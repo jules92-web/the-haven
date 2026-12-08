@@ -5,7 +5,6 @@
 window.HAVEN_MAP = {
   width: 3699.9,
   height: 2139.6,
-  footnote: 'Front at the bottom. The map is drawn to scale, and stretches only where a space needs more room for names.',
   startAt: 1060,   // on a narrow screen the map first shows this far across (the house)
   examplePlanName: 'e.g. Calm Nook idea',
   // Zone ids that no longer exist, still found in earlier published plans and saved drafts.
