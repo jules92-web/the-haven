@@ -112,7 +112,7 @@
         map.zones.forEach(function (z) { heading[z.id] = z.heading; });
         map.icons.forEach(function (ic) {
           var h = heading[ic.zone], a = h ? [h.x, h.y] : ic.at;
-          out.push('<g transform="' + shift(a[0], a[1]) + (ic.shift ? ' translate(' + ic.shift + ' 0)' : '') + '">' + ic.paths.map(function (p) {
+          out.push('<g transform="' + shift(a[0], a[1]) + (ic.shift ? ' translate(' + ic.shift + ' 0)' : '') + (ic.dy ? ' translate(0 ' + ic.dy + ')' : '') + '">' + ic.paths.map(function (p) {
             return '<path d="' + p.d + '"' + (p.line ? ' fill="none" stroke="' + C.ink + '" stroke-width="' + p.line + '"' : ' fill="' + C.ink + '"' + (p.edge ? ' stroke="' + C.ink + '" stroke-width="' + p.edge + '"' : '')) + (p.eo ? ' fill-rule="evenodd"' : '') + '/>';
           }).join('') + '</g>');
         });
