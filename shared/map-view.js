@@ -1,5 +1,5 @@
 // Draws a site map from a map definition (see new-haven/map.js). Knows nothing about any particular Haven.
-// When a space holds more names than fit in its box, the map stretches there, so every name shows.
+// When a space holds more names than fit in its box, the map stretches there (taller, and wider once it would get long and thin), so every name shows.
 (function () {
   var H = window.Haven, esc = H.esc;
   var FONT = "'Libre Baskerville', Baskerville, 'Iowan Old Style', Georgia, 'Noto Serif', serif";
@@ -38,6 +38,17 @@
     return even.height <= tight.height ? even : tight;
   }
 
+  // When a space would otherwise grow into a long, thin strip, give it more width as well, so the names
+  // sit in a few rows side by side. Spaces that fit their box, or stay reasonably squarish, are not widened.
+  var SQUARISH = 1.2, MAX_WIDE = 3;
+  function widthFor(dogs, box) {
+    var bw = box[2] - box[0], h0 = box[3] - box[1];
+    for (var w = bw; w < bw * MAX_WIDE; w += 20) {
+      if (tidy(dogs, w - 2 * PAD).height + 2 * PAD <= Math.max(h0, w * SQUARISH)) return w;
+    }
+    return bw * MAX_WIDE;
+  }
+
   // Turns map positions into screen positions, adding room only inside the spans that "need" it.
   function stretcher(limit, needs) {
     var at = [0, limit];
@@ -67,7 +78,7 @@
         var dogs = {};
         map.zones.forEach(function (z) { dogs[z.id] = view.dogsIn(z.id); });
         var X = stretcher(map.width, map.zones.filter(function (z) { return dogs[z.id].length; }).map(function (z) {
-          return { from: z.box[0], to: z.box[2], size: Math.max.apply(null, dogs[z.id].map(narrowest)) + 2 * PAD };
+          return { from: z.box[0], to: z.box[2], size: Math.max(Math.max.apply(null, dogs[z.id].map(narrowest)) + 2 * PAD, widthFor(dogs[z.id], z.box)) };
         }));
         var laid = {};
         map.zones.forEach(function (z) { if (dogs[z.id].length) laid[z.id] = tidy(dogs[z.id], X(z.box[2]) - X(z.box[0]) - 2 * PAD); });
