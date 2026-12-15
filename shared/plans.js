@@ -31,10 +31,11 @@
 
     // ---------- copy as text ----------
     function planText(title, place) {
-      var lines = ['Plan: ' + (title || 'My plan'), 'Rooms and yards (from the ' + builder.title + '):'], total = 0;
-      rooms.forEach(function (r) { var l = place[r.id]; if (l && l.length) { lines.push(r.name + ': ' + l.join(', ')); total += l.length; } });
-      if (place.chosen && place.chosen.length) { lines.push('Coming to / currently at the ' + H.haven.name + ', not in a room yet: ' + place.chosen.join(', ')); total += place.chosen.length; }
-      lines.push('Dogs at the ' + H.haven.name + ' in this plan: ' + total);
+      // *stars* make bold in WhatsApp (and most chat apps)
+      var lines = ['*' + (title || 'My plan') + '*', ''], total = 0;
+      rooms.forEach(function (r) { var l = place[r.id]; if (l && l.length) { lines.push('*' + r.name + '*: ' + l.join(', ') + ' (' + l.length + ')'); total += l.length; } });
+      if (place.chosen && place.chosen.length) { lines.push('*Not in a room yet*: ' + place.chosen.join(', ') + ' (' + place.chosen.length + ')'); total += place.chosen.length; }
+      lines.push('', '*' + total + ' dogs* at the ' + H.haven.name + ' in this plan');
       return lines.join('\n');
     }
     function copyText(text, msgEl) {
