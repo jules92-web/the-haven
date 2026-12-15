@@ -73,6 +73,10 @@
   // ---------- dog list (Dog Database tab) ----------
   H.dogs = [];   // names, sorted
   H.info = {};   // name -> { gender, current, proposed }
+  H.oldNames = {}; // current name -> its earlier names (from the "Old Name" column), written oldest first
+  var renameOf = {}; // earlier name (lower case) -> current name
+  // Today's name for a dog, whatever name it was saved under. Unknown names come back unchanged.
+  H.current = function (name) { return H.info[name] ? name : renameOf[String(name).trim().toLowerCase()] || name; };
   H.has = { current: false, proposed: false };
   H.atHaven = function (value) { return H.haven.match.indexOf(String(value || '').replace(/\s+/g, ' ').trim().toLowerCase()) >= 0; };
   H.dogsCurrentlyHere = function () { return H.dogs.filter(function (n) { return H.atHaven(H.info[n].current); }); };
@@ -100,24 +104,31 @@
     if (!H.DOGS_URL) { $('status').textContent = 'No dog list connected yet'; problem('This page has no dog list yet. Add the Dog Database link to shared/config.js.'); return Promise.resolve(); }
     return H.fetchText(H.DOGS_URL).then(H.parseCsv).then(function (rows) {
       var head = (rows[0] || []).map(function (h) { return String(h).trim().toLowerCase(); });
-      var iN = head.indexOf('dog name'), iP = head.indexOf('proposed location'), iG = head.indexOf('gender'), iC = head.indexOf('current location');
+      var iN = head.indexOf('dog name'), iP = head.indexOf('proposed location'), iG = head.indexOf('gender'), iC = head.indexOf('current location'), iO = head.indexOf('old name');
       if (iN < 0) throw new Error('layout');
-      var dogs = [], info = {};
+      var dogs = [], info = {}, olds = {};
       rows.slice(1).forEach(function (r) {
         var n = String(r[iN] || '').trim(); if (!n || info[n]) return;
         if (/^[\d.,\s]+$/.test(n) || /^(total|count|sum)\b/i.test(String(r[0] || '').trim())) return; // skip total/count rows
         dogs.push(n);
         info[n] = { gender: iG >= 0 ? r[iG] : '', current: iC >= 0 ? r[iC] : '', proposed: iP >= 0 ? r[iP] : '' };
+        var o = iO >= 0 ? String(r[iO] || '').split(/[,;\/]/).map(function (x) { return x.trim(); }).filter(Boolean) : [];
+        if (o.length) olds[n] = o;
+      });
+      // An earlier name only counts if no dog is called that today.
+      var ren = {}, kept = {};
+      Object.keys(olds).forEach(function (n) {
+        olds[n].forEach(function (o) { if (!info[o] && !ren[o.toLowerCase()]) { ren[o.toLowerCase()] = n; (kept[n] = kept[n] || []).push(o); } });
       });
       if (!dogs.length) throw new Error('empty');
       dogs.sort(function (a, b) { return H.short(a).localeCompare(H.short(b)); });
-      var j = JSON.stringify([dogs, info]);
+      var j = JSON.stringify([dogs, info, kept]);
       dogsOk = Date.now();
       $('status').textContent = 'Dog list updated ' + H.clock(dogsOk);
       if (dogNotice && $('noticeText').textContent === dogNotice) H.notice('');
       dogNotice = '';
       if (j !== lastDogsJson) {
-        lastDogsJson = j; H.dogs = dogs; H.info = info; H.has = { current: iC >= 0, proposed: iP >= 0 };
+        lastDogsJson = j; H.dogs = dogs; H.info = info; H.oldNames = kept; renameOf = ren; H.has = { current: iC >= 0, proposed: iP >= 0 };
         onChange();
       }
     }).catch(function (e) {
