@@ -24,7 +24,7 @@ Julian is not a developer. He is the shelter's Wellbeing Manager and works in sh
 
 ## Where the data comes from
 
-Almost everything starts in Julian's Google Sheet "haven_dogs" (https://docs.google.com/spreadsheets/d/1xYsK6sSyOd_vrPtr9i9o_g9Q5bP3PCiKtG51PMyi0eA). The Pack Planners use it **only for the dog list**: the "Dog Database" tab (Dog Name, Current Location, Proposed Location, Gender). No map or room layout comes from the sheet. The usual pattern for a live page:
+Almost everything starts in Julian's Google Sheet "haven_dogs" (https://docs.google.com/spreadsheets/d/1xYsK6sSyOd_vrPtr9i9o_g9Q5bP3PCiKtG51PMyi0eA). The Pack Planners use it **only for the dog list**: the "Dog Database" tab (Dog Name, Current Location, Proposed Location, Gender, and Old Name). **Old Name** (column H) holds a dog's earlier names, comma-separated, oldest first; saved drafts, published plans and chip colours follow the dog to its new name (`H.current` in `shared/core.js`). Old names stay in the sheet for good. No map or room layout comes from the sheet. The usual pattern for a live page:
 
 1. Julian publishes the relevant tab to the web as CSV (File > Share > Publish to web). That step is manual, so stop and ask him to do it and paste the link.
 2. The page fetches that CSV (link in `shared/config.js`), parses it, and polls about once a minute and when the tab becomes visible again.

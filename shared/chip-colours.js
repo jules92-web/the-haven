@@ -39,6 +39,11 @@
 
   H.chipColour = function (name) {
     var key = H.short(name).toLowerCase();
+    // A renamed dog keeps the colour of its earlier name (the first one in the "Old Name" column that has one).
+    if (!Object.prototype.hasOwnProperty.call(TABLE, key) && H.oldNames && H.oldNames[name]) {
+      var olds = H.oldNames[name].map(function (o) { return H.short(o).toLowerCase(); });
+      key = olds.filter(function (o) { return Object.prototype.hasOwnProperty.call(TABLE, o); })[0] || olds[0];
+    }
     if (Object.prototype.hasOwnProperty.call(TABLE, key)) return POOL[TABLE[key]];
     // Same name, same colour: worked out from the letters, so it never depends on who else is listed.
     for (var h = 2166136261, i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16777619) >>> 0;

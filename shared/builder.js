@@ -269,7 +269,7 @@
       Object.keys(place || {}).forEach(function (z) {
         var zz = renamed(z);
         if (zz !== 'chosen' && !names[zz]) return;
-        (place[z] || []).forEach(function (n) { if (H.info[n]) next[n] = zz; else missing++; });
+        (place[z] || []).forEach(function (n) { var c = H.current(n); if (H.info[c]) next[c] = zz; else missing++; });
       });
       S.undo = JSON.stringify(S.place); S.place = next; S.sel = null; render();
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -281,7 +281,12 @@
     restore(); render();
     if ($('planbox').clientWidth < 600) $('planbox').scrollLeft = (map.startAt || 0) * ZOOMS[0];
     function dogsChanged() {
-      Object.keys(S.place).forEach(function (n) { if (!H.info[n]) delete S.place[n]; });
+      Object.keys(S.place).forEach(function (n) {
+        if (H.info[n]) return;
+        var c = H.current(n); // renamed in the sheet: the dog stays where it was put
+        if (c !== n && H.info[c] && !S.place[c]) S.place[c] = S.place[n];
+        delete S.place[n];
+      });
       if (!drag) render();
     }
     var first = true;

@@ -25,7 +25,7 @@
     // A saved plan with old zone ids moved to today's (two old yards may now be one).
     function today(saved) {
       var place = {};
-      Object.keys(saved || {}).forEach(function (z) { var zz = builder.renamed(z); place[zz] = (place[zz] || []).concat(saved[z] || []); });
+      Object.keys(saved || {}).forEach(function (z) { var zz = builder.renamed(z); place[zz] = (place[zz] || []).concat((saved[z] || []).map(H.current)); });
       return place;
     }
 
